@@ -4,6 +4,7 @@ import org.jetbrains.annotations.Nullable;
 
 import com.mojang.serialization.MapCodec;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperty;
 import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperty;
@@ -13,7 +14,11 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import dev.gkissel.forgeweave.Forgeweave;
@@ -51,6 +56,7 @@ import dev.gkissel.forgeweave.trait.ForgeweaveTraits;
  * three pull stages) instead of two, and that the values come from the holder rather than from the
  * stack alone. All three are pure static methods here so a unit test can pin them without a client.
  */
+@EventBusSubscriber(modid = Forgeweave.MODID, value = Dist.CLIENT)
 public final class ForgeweaveItemProperties {
 
     /**
@@ -162,6 +168,12 @@ public final class ForgeweaveItemProperties {
     }
 
     private static final boolean BETTER_COMBAT_LOADED = ModList.get().isLoaded("bettercombat");
+
+    /** Tooltips that depend on who reads them ask this player, such as Unladen's line about the hotbar. */
+    @SubscribeEvent
+    static void setTooltipReader(FMLClientSetupEvent event) {
+        ForgeweaveTraits.setTooltipReader(() -> Minecraft.getInstance().player);
+    }
 
     static void registerConditionalProperties(DeferredRegister<MapCodec<? extends ConditionalItemModelProperty>> properties) {
         for (Flag flag : Flag.values()) {
