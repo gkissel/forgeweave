@@ -302,7 +302,8 @@ A plain tool, sword, shield or armor piece alone in a crafting grid becomes the 
 
 - Its class is vanilla's (`PickaxeItem`, `ArmorItem` and so on), or a subclass that adds no method and no interface.
 - It repairs with the repair item of a Forgeweave material, such as `c:ingots/steel`.
-- It has no component, attribute, energy, fluid or item storage of its own, and a sword swings at vanilla's speed.
+- It has no component, attribute, mining rule, energy, fluid or item storage that the vanilla item of its kind lacks, and a sword swings at vanilla's speed.
+- Its tier uses one of the vanilla or Forgeweave `incorrect_for_*_tool` tags.
 - The material mines no deeper and its plating protects no better than your item does.
 
 A rule converts an item the list leaves out. `gear` and `material` are optional and found the usual way when left out:
@@ -315,7 +316,7 @@ A rule converts an item the list leaves out. `gear` and `material` are optional 
 }
 ```
 
-To keep an item from converting, add it to the item tag `forgeweave:not_convertible`. The tag wins over a rule. Any other crafting recipe for the same single item wins over the conversion, and an item with data the result cannot carry, such as a socket or a stored charge, never converts.
+To keep an item from converting, add it to the item tag `forgeweave:not_convertible`. The tag wins over a rule. Any other crafting recipe for the same single item wins over the conversion, and an item with data the result cannot carry, such as a socket or a stored charge, never converts. An item that would lose something the preview warns about converts only in a crafting grid that a player has open, and only if that grid's menu has a vanilla `ResultSlot`.
 
 ### Ore yield by core
 

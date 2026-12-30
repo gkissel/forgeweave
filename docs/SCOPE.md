@@ -29,7 +29,7 @@ All part, assembly, and repair recipes are visible in JEI.
 | Parts (5) | pickaxe head, shovel head, axe head, tool binding, tool handle |
 | Blocks (6) | Part Builder, Tool Station, Crafting Station, Stencil Table, Pattern Chest, Part Chest |
 | Items | blank pattern + 5 part patterns + per-material shards |
-| UI (4) | Part Builder GUI, Tool Station GUI, Crafting Station GUI (each with an attached-chest side panel), Stencil Table GUI (pattern selection) |
+| UI (4) | Part Builder GUI and Crafting Station GUI (each with an attached-chest side panel), Tool Station GUI (no side panel, as in 1.12: maintainer decision, 2026-12-30), Stencil Table GUI (pattern selection) |
 | Config | `allowVanillaEnchanting` (default `false`) |
 | Recipes | vanilla-table recipes for blocks/patterns; part, assembly, and repair recipes in-station |
 
@@ -1314,16 +1314,29 @@ A seared block can keep the look of a smeltery tier, so a player can build with 
 
 A new look costs 1,075 block states and one recipe file.
 
-### Gear conversion (2026-12-30)
+### Gear conversion ([#1873](https://github.com/gkissel/forgeweave/pull/1873), 2026-12-30)
 
-A plain tool, sword, shield or armor piece alone in a crafting grid becomes the Forgeweave one. 1.12 has nothing like it. The maintainer asked for it on 2026-12-30.
+A plain tool, sword, shield or armor piece alone in a crafting grid becomes the Forgeweave one. 1.12 has nothing like it. The maintainer asked for it and approved the rules below on 2026-12-30.
 
-- **What it becomes.** Pickaxe, Shovel, Hatchet, Mattock for a hoe, Broadsword, Shield and the light armor pieces. The head or plating is of the item's material and everything else is Wood.
+- **What it becomes.** Pickaxe, Shovel, Hatchet, Mattock for a hoe, Broadsword, Shield and the light armor pieces. The head or plating is of the item's material and everything else is Wood. Iron, diamond and netherite convert without the smeltery.
 - **No list of items.** The kind is the vanilla class. The material is the one whose repair item the item is repaired with. `forgeweave/gear_conversion` files add exceptions and the item tag `forgeweave:not_convertible` refuses.
-- **What does not convert.** Anything without a material here (gold, turtle scute), without an equal, or that needs the Tool Forge (crossbow, mace). A bow, because a wooden Shortbow lasts 35 uses and a vanilla bow 384. Another mod's item with a method, component, attribute or storage of its own. Any item with data on it that the result cannot carry.
-- **What comes along.** The share of durability left, the name, the anvil cost and armor trim. Enchantments follow `allowVanillaEnchanting`, except a curse, which always stays. The result slot names what will be lost.
+- **What does not convert.** Anything without a material here (gold, turtle scute), without an equal, or that needs the Tool Forge (crossbow, mace). A bow, because a wooden Shortbow lasts 35 uses and a vanilla bow 384. Another mod's item with a method, component, attribute, mining rule or storage of its own, or with a tier that is not on our ladder. Any item with data on it that the result cannot carry.
+- **What comes along.** The share of durability left, the name, the anvil cost, armor trim and netherite's fire resistance. Leather plating keeps its wearer from freezing and lets boots walk on powder snow, on any piece that has it. Enchantments follow `allowVanillaEnchanting`, except a curse, which always stays.
+- **What is lost is said first.** The result slot names it in red, a lower durability and a hoe's speed on leaves and sculk included. Without a player at the grid, as in a Crafter, such an item does not convert.
 - **Its parts stay with it.** `forgeweave:converted_parts` marks them. A part exchange uses a marked part up instead of returning it.
-- **Option.** `content.gearConversion`, off in the classic preset.
+- **Option.** `content.gearConversion`, on by default and off in the classic preset.
+
+### Switching off replaced vanilla gear ([#1855](https://github.com/gkissel/forgeweave/issues/1855), 2026-12-30)
+
+`content.disableReplacedGear`, off by default, makes vanilla gear that Forgeweave replaces do nothing for players. 1.12 has nothing like it. The maintainer approved the option and its list of items on 2026-12-30.
+
+- **The holder decides, not the item.** Nothing is written to a stack and no item changes, so mobs keep their gear and an item is as it was once the option is off. The code hands the game an empty hand at the places where it reads a player's tool (`tool.ReplacedGear`).
+- **What counts is a tag**, `forgeweave:replaced_gear`, with one subgroup for each of the four content families. It lists 58 vanilla items one by one, because `#minecraft:pickaxes` and the like also hold our tools.
+- **A family that is off gives its vanilla gear back.** The classic preset has no armor, so vanilla armor works under it. The preset leaves the option itself alone: it is off unless a pack asks for it.
+- **Fake players are left alone** unless `content.replacedGearFakePlayers` is on, so machines keep working.
+- **Armor is never lost.** A worn piece goes to a free slot, else on the ground for its owner alone and without the 5 minute limit. For a player in creative with a full inventory it waits in its slot, without its armor points and enchantments, because creative deletes what it cannot pick up. That holds for armor worn before the option came on as well.
+- **The server tells its clients**, on joining and after each change. NeoForge sends a changed config only to players who join later, and their mining would show another speed than the server's.
+- **Recipes and loot are the pack's.** The wiki has the page.
 
 ### Non-goals for M8
 

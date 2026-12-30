@@ -710,6 +710,11 @@ public final class ToolAssemblyRecipes {
         // Upstream's output = toolStack.copy(): everything not explicitly rebuilt below -- modifiers,
         // enchantments, rename, repair count, Broken, damage, alien's growth component -- rides along.
         ItemStack result = toolStack.copy();
+        // A converted item's fire resistance is its head's or plating's and goes with it. A modifier's is baked anew.
+        if (assigned.values().stream().anyMatch(slot -> isConverted(toolStack, slot)
+                && entry.constants().repairSlots().stream().anyMatch(repair -> repair.slot() == slot))) {
+            result.remove(DataComponents.FIRE_RESISTANT);
+        }
         rebuildFrom(registries, result, fresh, oldBase.get());
         List<Integer> converted = toolStack.getOrDefault(ForgeweaveDataComponents.CONVERTED_PARTS.get(), List.<Integer>of())
                 .stream().filter(slot -> !assigned.containsValue(slot)).toList();

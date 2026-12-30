@@ -170,6 +170,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("forgeweave.configuration.decorativeSearedBlocks", "Decorative Seared Blocks");
         add("forgeweave.configuration.searedLooks", "Seared Block Looks");
         add("forgeweave.configuration.gearConversion", "Gear Conversion");
+        add("forgeweave.configuration.disableReplacedGear", "Disable Replaced Vanilla Gear");
+        add("forgeweave.configuration.replacedGearFakePlayers", "Disable It in Machines Too");
         add("forgeweave.configuration.modernMaterials", "Modern Materials");
         add("forgeweave.configuration.trackBMaterials", "Track B Materials");
         add("forgeweave.configuration.draconicFusion", "Draconic Evolution Fusion Upgrades");
@@ -1364,7 +1366,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         // On the result slot of a crafting grid, before a converted item is taken (GearConversionTooltip).
         add("tooltip.forgeweave.gear_conversion.lost", "Will be lost: %s");
         add("tooltip.forgeweave.gear_conversion.durability", "Durability falls from %s to %s");
+        add("tooltip.forgeweave.gear_conversion.hoe", "Slower than a hoe on leaves and sculk");
         add("tooltip.forgeweave.gear_conversion.dye", "Dye");
+        add("tooltip.forgeweave.gear_conversion.warmth", "Protection from freezing");
         add("tooltip.forgeweave.gear_conversion.banner", "Banner Pattern");
         add("tooltip.forgeweave.gear_conversion.parts", "Its parts do not come back when you swap them.");
 
@@ -1606,6 +1610,11 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("tooltip.forgeweave.disables_shields", "Disables a raised shield."); // ToolItem#DISABLES_SHIELDS
         add("tooltip.forgeweave.two_handed", "Two-handed: the offhand can't be used."); // ToolItem#TWO_HANDED
         add("tooltip.forgeweave.innate.sunder.name", "Sunder");
+        // Red, under the name of vanilla gear that disableReplacedGear switches off.
+        add("tooltip.forgeweave.replaced_gear", "Doesn't work here. Make one at the Tool Station.");
+        add("tooltip.forgeweave.replaced_gear.convert",
+                "Doesn't work here. Convert it in a crafting grid or make one at the Tool Station.");
+        add("tooltip.forgeweave.replaced_gear.tool_forge", "Doesn't work here. Make one at the Tool Forge.");
         add("tooltip.forgeweave.innate.sunder.description",
                 "Deals 20% more damage to a blocking target.");
         // The two M3 station weapons' innates (issue #159), same key family.
@@ -3737,9 +3746,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                         + "Metal is not carved; molten metal is cast into parts at the Smeltery.");
         add("book.forgeweave.intro.part_chest.title", "Part Chest");
         add("book.forgeweave.intro.part_chest.text",
-                "Holds spare tool parts, and nothing else. Like the workshop's other chests it shows "
-                        + "its contents in a neighbouring station's side panel, so a part carved yesterday "
-                        + "is at hand when today's tool wants it.");
+                "Holds spare tool parts, and nothing else. Beside a Part Builder it shows its contents "
+                        + "in that station's side panel, so a part you have just carved can go straight "
+                        + "into the chest.");
         add("book.forgeweave.intro.tool_station.title", "Tool Station");
         add("book.forgeweave.intro.tool_station.text",
                 "A blank pattern over a crafting table makes the Tool Station, the heart of the "
@@ -3816,11 +3825,11 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("book.forgeweave.intro.gear_conversion.text",
                 "A plain tool, sword, shield or armor piece can become one of these. Put it alone in a "
                         + "crafting grid. The head or plating is of the old material and the rest is wood. "
-                        + "A hoe becomes a mattock. Plain gear from other mods converts too when its "
-                        + "material is in this book.\n\n"
+                        + "A hoe becomes a mattock, which tills but is slow on leaves and sculk. Plain gear from "
+                        + "other mods converts too when its material is in this book.\n\n"
                         + "Wear, name and armor trim come along. Enchantments do too if the server lets these "
                         + "tools be enchanted. Point at the result before you take it: it lists in red what "
-                        + "will be lost.\n\n"
+                        + "will be lost. A Crafter leaves an item alone if something would be.\n\n"
                         + "The parts work like any others, and you can swap them for better ones. But a part "
                         + "that came from converted gear is used up in the swap.");
         add("book.forgeweave.intro.growing.title", "It Is Already Growing");

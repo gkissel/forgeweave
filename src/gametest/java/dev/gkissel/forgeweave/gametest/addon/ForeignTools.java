@@ -4,7 +4,9 @@ import java.util.List;
 import java.util.Map;
 
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
@@ -15,6 +17,7 @@ import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.food.Foods;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.AxeItem;
@@ -26,6 +29,8 @@ import net.minecraft.world.item.PickaxeItem;
 import net.minecraft.world.item.ShovelItem;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.component.Unbreakable;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 
@@ -89,6 +94,26 @@ public final class ForeignTools {
     /** Vanilla's class again, with an energy buffer the mod adds from outside. */
     public static final DeferredItem<Item> POWERED_PICKAXE = ITEMS.registerItem("powered_pickaxe", properties ->
             new PickaxeItem(TIER, properties.attributes(DiggerItem.createAttributes(TIER, 1.0F, -2.8F))));
+
+    /** Vanilla's class with one of vanilla's own components on it from the start, which plain tools do not have. */
+    public static final DeferredItem<Item> ETERNAL_PICKAXE = ITEMS.registerItem("eternal_pickaxe", properties ->
+            new PickaxeItem(TIER, properties.component(DataComponents.UNBREAKABLE, new Unbreakable(true))));
+    public static final DeferredItem<Item> TASTY_PICKAXE = ITEMS.registerItem("tasty_pickaxe", properties ->
+            new PickaxeItem(TIER, properties.food(Foods.APPLE)));
+    public static final DeferredItem<Item> STORIED_PICKAXE = ITEMS.registerItem("storied_pickaxe", properties ->
+            new PickaxeItem(TIER, properties.component(DataComponents.LORE, new ItemLore(List.of(Component.literal("It hums"))))));
+
+    /** Mines dirt as well, by the rules its tier gives it. */
+    public static final DeferredItem<Item> PAXEL = ITEMS.registerItem("steel_paxel", properties ->
+            new SwordItem(TIER, properties, TIER.createToolProperties(BlockTags.MINEABLE_WITH_SHOVEL)));
+
+    /** Of a tier that is on nobody's ladder but its own. */
+    public static final DeferredItem<Item> STRANGE_PICKAXE = ITEMS.registerItem("strange_pickaxe", properties ->
+            new PickaxeItem(new SimpleTier(TagKey.create(Registries.BLOCK,
+                    ResourceLocation.fromNamespaceAndPath(GameTestAddon.NAMESPACE, "incorrect_for_foreign_tool")), 800, 7.0F, 3.0F, 12, () -> STEEL), properties));
+
+    /** Warm for the wearer, by vanilla's tag. The plate it becomes is not. */
+    public static final DeferredItem<Item> LINED_CHESTPLATE = ITEMS.registerItem("lined_chestplate", properties -> armor(8, properties));
 
     private static Item armor(int defense, Item.Properties properties) {
         ArmorMaterial material = new ArmorMaterial(Map.of(ArmorItem.Type.CHESTPLATE, defense), 12, SoundEvents.ARMOR_EQUIP_IRON,

@@ -75,6 +75,7 @@ public final class ForgeweaveSearedCasterScenes {
                 .withItem(new ItemStack(Items.RAW_IRON));
         scene.idle(10);
         scene.world().modifyBlock(CASTER, state -> state.setValue(SearedCasterBlock.WORKING, true), false);
+        scene.world().modifyBlock(CORE, state -> state.setValue(SmelteryControllerBlock.HEATING, true), false);
         scene.overlay().showText(90)
                 .attachKeyFrame()
                 .text("Items go in by hand, hopper or pipe. It melts them with the smeltery's fuel and casts them")
@@ -86,6 +87,7 @@ public final class ForgeweaveSearedCasterScenes {
         scene.world().showSection(chest, Direction.SOUTH);
         scene.idle(15);
         scene.world().modifyBlock(CASTER, state -> state.setValue(SearedCasterBlock.WORKING, false), false);
+        scene.world().modifyBlock(CORE, state -> state.setValue(SmelteryControllerBlock.HEATING, false), false);
         scene.overlay().showControls(util.vector().topOf(CHEST), Pointing.DOWN, 40)
                 .withItem(new ItemStack(Items.IRON_INGOT));
         scene.idle(10);

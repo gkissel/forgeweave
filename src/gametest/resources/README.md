@@ -59,6 +59,7 @@ Fixtures that the GameTests need and that must never reach a player's world:
 | `data/gametest_addon/forgeweave/gear_conversion/chainmail_helmet.json` | A rule for an item in `forgeweave:not_convertible`, which must lose to the tag. |
 | `data/gametest_addon/forgeweave/gear_conversion/absent.json` | A rule that names nothing that is installed, which must load and match nothing. |
 | `data/gametest_addon/recipe/dismantle_steel_shovel.json` | Another mod's recipe for one tool on its own, which must win over the conversion. |
+| `data/minecraft/tags/item/freeze_immune_wearables.json` | Another mod's chestplate in vanilla's own tag for clothes that keep the wearer warm. Vanilla's file is in another pack, so this adds to it. For `GearConversionGameTests`. |
 
 `build.gradle` puts this directory in its own `gametest` source set, wired into the mod's file list
 only for the `gameTestServer` run (a second `mods` entry that folds in `sourceSets.gametest`

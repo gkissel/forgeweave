@@ -1,0 +1,83 @@
+---
+title: 没有原版装备的整合包
+description: 整合包如何让原版工具、武器和护甲失效，让玩家用 Forgeweave 制作自己的装备。
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+`disableReplacedGear` 让 Forgeweave 已有对应版本的原版装备对玩家失效。默认关闭。在 `config/forgeweave/content-server.toml` 或配置界面中开启：
+
+```toml
+[content]
+disableReplacedGear = true
+```
+
+保存文件后立即对服务器上的所有人生效。需要高于 1.3.5 的 Forgeweave 版本。
+
+## 哪些功能会失效
+
+| 物品 | 玩家得到的效果 |
+|---|---|
+| 镐、斧、锹、锄 | 与空手相同的挖掘速度和掉落物。不能去皮、刮除、开辟土径或耕地 |
+| 剑、重锤 | 与空手相同的伤害和攻击速度，没有横扫，也没有猛击 |
+| 弓、弩 | 不能拉弦或射击，已经装填的弩也不行 |
+| 盾牌 | 不能举起 |
+| 护甲 | 不能穿戴。已穿戴的护甲会回到物品栏，物品栏已满时掉在玩家脚下 |
+
+这些物品上的魔咒同样无效，物品也不会损耗。物品提示中会有一行红字，说明它无法使用以及该在哪里制作，或者它可以[转换](/gear-conversion/)，提示中也不再显示无效的伤害、攻击速度和护甲值。
+
+以下物品不受影响：三叉戟、鞘翅、海龟壳、剪刀、打火石、钓鱼竿、刷子、桶，以及马铠和狼铠。
+
+生物照常使用它们的装备。其他模组中以玩家身份工作的机器（例如 Create 的 Deployer）也不受影响。设置 `replacedGearFakePlayers = true` 可以把它们包括在内。
+
+如果你关闭了 Forgeweave 的某一组内容，对应的原版装备就会恢复正常。设置 `armor = false` 或开启 `classic` 预设后，玩家可以穿戴原版护甲。
+
+以下原版进度要求使用原版物品，因此开启此选项后无法达成：“扣下悬刀”、“劲弩手”、“一箭双雕”、“现在谁才是掠夺者？”、“天赐良击”、“脱蜡”、“铜光焕发”、“轻功雪上飘”。
+
+## 哪些物品算在内
+
+由物品标签 `forgeweave:replaced_gear` 决定。它由四个标签组成，分别对应配置中的一组内容：
+
+| 标签 | 原版物品 | 随此选项关闭 |
+|---|---|---|
+| `forgeweave:replaced_gear/harvest_tools` | 镐、斧、锹、锄 | `harvestTools` |
+| `forgeweave:replaced_gear/melee_weapons` | 剑、重锤、盾牌 | `meleeWeapons` |
+| `forgeweave:replaced_gear/ranged_weapons` | 弓、弩 | `rangedWeapons` |
+| `forgeweave:replaced_gear/armor` | 皮革、锁链、铁、金、钻石和下界合金护甲 | `armor` |
+
+在 Minecraft 26.1.2 及更新版本中，铜制装备和原版矛也算在内。
+
+请用数据包或脚本在这四个标签中添加或移除物品。只加入 `forgeweave:replaced_gear` 的物品，无论各组内容是否开启都会失效。
+
+## 配方与战利品
+
+这个选项只改变物品的作用。它们仍然可以合成、交易、在箱子中找到，也会由生物掉落。如何处理由整合包决定。
+
+下面的 KubeJS 脚本会移除这些配方。我们在 Minecraft 1.21.1 上用 KubeJS 2101.7.2 测试过。
+
+```js
+// kubejs/server_scripts/replaced_gear.js
+ServerEvents.tags('item', event => {
+  // 其他模组的工具也可以遵循同样的规则。
+  event.add('forgeweave:replaced_gear/harvest_tools', 'ae2:certus_quartz_pickaxe')
+  // 可以给玩家留下一种。
+  event.remove('forgeweave:replaced_gear/melee_weapons', 'minecraft:mace')
+})
+
+ServerEvents.recipes(event => {
+  // 不能用的东西没有必要合成。
+  event.remove({ output: '#forgeweave:replaced_gear' })
+  // 发射器改用我们的弓。
+  event.replaceInput({ output: 'minecraft:dispenser' }, 'minecraft:bow', 'forgeweave:shortbow')
+})
+```
+
+还需要检查：
+
+- 其他模组中需要原版工具或护甲的配方。
+- 箱子战利品和村民交易。战利品函数 `forgeweave:assemble_tool` 可以把组装好的 Forgeweave 工具放进战利品表。
+- 第一把金属镐。金铸模需要金，而金矿石需要铁镐才能开采。请保持 `enableClayCasts` 开启，让玩家用黏土铸模铸造第一个铁制工具头。
+
+<Aside type="note" title="与其他模组一起使用">
+手持原版剑时，Better Combat 仍会播放它的挥砍动作，并可能打到多个生物，对每个造成空手的伤害。在方块被破坏或生物掉落战利品时触发的 Apotheosis 词缀仍可能通过原版物品生效，Draconic Evolution 的 Reaper 魔咒也是如此。在这样的整合包中，请不要让它们出现在原版装备上。自带能量或范围效果的工具（例如 Draconic Evolution 的工具）加入标签后仍会保留部分功能，请改为移除它们的配方。
+</Aside>

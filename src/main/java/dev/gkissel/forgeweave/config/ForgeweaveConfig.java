@@ -252,6 +252,16 @@ public final class ForgeweaveConfig {
     public static final ModConfigSpec.BooleanValue ARMOR;
 
     /**
+     * Whether vanilla gear that Forgeweave replaces does nothing for a player. Off by default, and a
+     * pack's choice rather than a family, so the classic preset leaves it alone. A family above that is
+     * off gives its vanilla gear back. See {@link dev.gkissel.forgeweave.tool.ReplacedGear}.
+     */
+    public static final ModConfigSpec.BooleanValue DISABLE_REPLACED_GEAR;
+
+    /** Whether {@link #DISABLE_REPLACED_GEAR} also covers the fake players other mods' machines act through. */
+    public static final ModConfigSpec.BooleanValue REPLACED_GEAR_FAKE_PLAYERS;
+
+    /**
      * The gadgets family: the Slimesling in every colour, the Drying Rack, the stone torch, stone
      * ladder, stone rod, wooden rail, punji sticks and slime channels. Off, their recipes stop matching and
      * they leave the creative tab; one already in a world still works.
@@ -1311,11 +1321,22 @@ public final class ForgeweaveConfig {
                 .define("searedLooks", true);
         GEAR_CONVERSION = builder
                 .comment("If true, a plain tool, weapon or armor piece on its own in a crafting grid becomes the",
-                        "Forgeweave one: a head or plating of its material, the rest of wood. This includes metals",
-                        "that otherwise need the smeltery. Its enchantments come along only while",
-                        "allowVanillaEnchanting is on. The item tag forgeweave:not_convertible refuses an item, and",
-                        "files under data/<pack>/forgeweave/gear_conversion add one.")
+                        "Forgeweave one: a head or plating of its material, the rest of wood. Its enchantments come",
+                        "along only while allowVanillaEnchanting is on. The item tag forgeweave:not_convertible",
+                        "refuses an item, and files under data/<pack>/forgeweave/gear_conversion add one.")
                 .define("gearConversion", true);
+        DISABLE_REPLACED_GEAR = builder
+                .comment("If true, vanilla gear that Forgeweave has its own version of stops working for players:",
+                        "pickaxes, axes, shovels, hoes, swords, maces, bows, crossbows, shields and armor. It mines and",
+                        "hits like an empty hand, its enchantments do nothing, and armor goes back to the inventory.",
+                        "Mobs still use theirs. A family above that is off gives its vanilla gear back. The item tag",
+                        "forgeweave:replaced_gear and its four subgroups decide what counts. Recipes and loot stay as",
+                        "they are, so a mod pack changes those itself.")
+                .define("disableReplacedGear", false);
+        REPLACED_GEAR_FAKE_PLAYERS = builder
+                .comment("If true, disableReplacedGear also covers the fake players that machines of other mods use,",
+                        "such as a Create Deployer that holds a vanilla pickaxe.")
+                .define("replacedGearFakePlayers", false);
         builder.pop();
         CONTENT_SPEC = builder.build();
 

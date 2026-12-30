@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.WeakHashMap;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -23,8 +24,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Unit;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.CraftingMenu;
@@ -47,7 +50,9 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CrafterBlock;
+import net.minecraft.world.level.block.PowderSnowBlock;
 import net.minecraft.world.level.block.entity.CrafterBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -77,6 +82,9 @@ public class GearConversionGameTests {
 
     /** One row of the table: what goes in, what comes out, and the materials of its parts in slot order. */
     private record Row(Item from, Item to, List<String> parts) {}
+
+    /** The player behind each test's crafting table. */
+    private static final Map<GameTestHelper, ServerPlayer> PLAYERS = new WeakHashMap<>();
 
     private static final Map<String, List<Item>> VANILLA_TOOLS = Map.of(
             "wood", List.of(Items.WOODEN_PICKAXE, Items.WOODEN_SHOVEL, Items.WOODEN_AXE, Items.WOODEN_HOE, Items.WOODEN_SWORD),
@@ -134,6 +142,7 @@ public class GearConversionGameTests {
                     row.parts().stream().map(GearConversionGameTests::id).toList()).orElseThrow();
             ItemStack unmarked = made.copy();
             unmarked.remove(ForgeweaveDataComponents.CONVERTED_PARTS.get());
+            unmarked.remove(DataComponents.FIRE_RESISTANT); // See netheriteStaysFireResistant.
             helper.assertTrue(ItemStack.matches(unmarked, built),
                     "a converted " + row.from() + " must be what a station builds of the same parts, got "
                             + unmarked.getComponentsPatch() + " and not " + built.getComponentsPatch());
@@ -168,8 +177,7 @@ public class GearConversionGameTests {
         BlockPos pos = new BlockPos(1, 1, 1);
         helper.setBlock(pos, Blocks.CRAFTING_TABLE);
         ServerPlayer player = helper.makeMockServerPlayerInLevel(); // The table shows a result to nobody else.
-        CraftingMenu menu = new CraftingMenu(1, player.getInventory(),
-                ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(pos)));
+        CraftingMenu menu = table(helper, player);
         menu.getSlot(5).set(new ItemStack(Items.STONE_PICKAXE));
         helper.assertTrue(menu.getSlot(0).getItem().is(ForgeweaveItems.TOOL_PICKAXE.get()), "the table must show the result");
         menu.getSlot(6).set(new ItemStack(Items.STICK));
@@ -195,11 +203,12 @@ public class GearConversionGameTests {
     public static void theCraftingStationConvertsToo(GameTestHelper helper) {
         BlockPos pos = new BlockPos(1, 1, 1);
         helper.setBlock(pos, ForgeweaveBlocks.CRAFTING_STATION.get());
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
         CraftingStationBlockEntity station = helper.getBlockEntity(pos);
         CraftingStationMenu menu = new CraftingStationMenu(1, player.getInventory(), station.container(),
                 ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(pos)), null);
-        menu.getSlot(4).set(new ItemStack(Items.IRON_SWORD));
+        player.containerMenu = menu;
+        menu.getSlot(4).set(enchantedSword(helper)); // With something to lose, so the station has to know the player.
         menu.broadcastChanges();
         menu.clicked(CraftingStationMenu.OUTPUT_SLOT, 0, ClickType.QUICK_MOVE, player);
         helper.assertValueEqual(player.getInventory().countItem(ForgeweaveItems.TOOL_BROADSWORD.get()), 1, "broadswords made");
@@ -207,16 +216,61 @@ public class GearConversionGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty", timeoutTicks = 60)
-    public static void theCrafterConvertsToo(GameTestHelper helper) {
+    /** A Crafter converts what loses nothing. The rest it leaves alone, even while somebody has its screen open. */
+    @GameTest(template = "empty")
+    public static void theCrafterConvertsOnlyWhatLosesNothing(GameTestHelper helper) {
         BlockPos pos = new BlockPos(1, 2, 1);
         helper.setBlock(pos, Blocks.CRAFTER);
         CrafterBlockEntity crafter = helper.getBlockEntity(pos);
-        crafter.setItem(0, new ItemStack(Items.IRON_CHESTPLATE));
-        helper.assertTrue(CrafterBlock.getPotentialResults(helper.getLevel(), crafter.asCraftInput())
-                        .map(recipe -> recipe.value().assemble(crafter.asCraftInput(), registries(helper)))
-                        .orElse(ItemStack.EMPTY).is(ForgeweaveItems.ARMOR_CHESTPLATE.get()),
-                "a crafter must see the conversion");
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        for (boolean open : new boolean[] {false, true}) {
+            player.containerMenu = open ? crafter.createMenu(1, player.getInventory(), player) : player.inventoryMenu;
+            helper.assertTrue(crafted(helper, crafter, new ItemStack(Items.IRON_CHESTPLATE)).is(ForgeweaveItems.ARMOR_CHESTPLATE.get()),
+                    "a crafter must convert an iron chestplate");
+            for (ItemStack loses : List.of(enchantedSword(helper), new ItemStack(Items.DIAMOND_PICKAXE), new ItemStack(Items.STONE_HOE),
+                    new ItemStack(Items.SHIELD))) {
+                helper.assertFalse(warnings(helper, loses).isEmpty(), loses + " must have a warning");
+                ItemStack made = crafted(helper, crafter, loses);
+                helper.assertTrue(made.isEmpty(), "a crafter must leave " + loses + " alone, got " + made);
+            }
+        }
+        helper.succeed();
+    }
+
+    private static ItemStack crafted(GameTestHelper helper, CrafterBlockEntity crafter, ItemStack stack) {
+        crafter.setItem(0, stack);
+        CraftingInput input = crafter.asCraftInput();
+        return CrafterBlock.getPotentialResults(helper.getLevel(), input)
+                .map(recipe -> recipe.value().assemble(input, registries(helper))).orElse(ItemStack.EMPTY);
+    }
+
+    /** What a machine does that asks for a recipe without any player. */
+    @GameTest(template = "empty")
+    public static void withoutAPlayerNothingIsLost(GameTestHelper helper) {
+        for (Row row : rows()) {
+            ItemStack made = craftUnseen(helper, new ItemStack(row.from()));
+            helper.assertValueEqual(made.isEmpty(), !warnings(helper, new ItemStack(row.from())).isEmpty(),
+                    row.from() + " without a player gives nothing");
+        }
+        helper.assertTrue(craftUnseen(helper, enchantedSword(helper)).isEmpty(), "an enchanted sword must stay");
+        helper.assertTrue(craftUnseen(helper, new ItemStack(Items.IRON_SWORD)).is(ForgeweaveItems.TOOL_BROADSWORD.get()), "a plain one converts");
+        helper.succeed();
+    }
+
+    /** The preview finds the item behind a result slot in the vanilla table, and nothing behind a chest slot. */
+    @GameTest(template = "empty")
+    public static void thePreviewKnowsAResultSlot(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        CraftingMenu menu = table(helper, player);
+        menu.getSlot(5).set(enchantedSword(helper));
+        helper.assertValueEqual(GearConversion.preview(registries(helper), menu, menu.getSlot(0)).map(made -> made.warnings().size()),
+                Optional.of(1), "warnings at the result slot");
+        ItemStack made = menu.getSlot(0).getItem().copy();
+        SimpleContainer container = new SimpleContainer(27);
+        container.setItem(0, enchantedSword(helper));
+        container.setItem(1, made);
+        ChestMenu chest = ChestMenu.threeRows(2, player.getInventory(), container);
+        helper.assertTrue(GearConversion.preview(registries(helper), chest, chest.getSlot(1)).isEmpty(), "a chest is no crafting grid");
         helper.succeed();
     }
 
@@ -255,7 +309,64 @@ public class GearConversionGameTests {
         helper.assertValueEqual(made.getHoverName().getString(), "Fred", "name");
         helper.assertValueEqual(made.get(DataComponents.REPAIR_COST), 15, "anvil cost");
         helper.assertValueEqual(made.get(DataComponents.TRIM), trim, "trim");
-        helper.assertValueEqual(lost(helper, plate), List.of(), "warnings");
+        helper.assertValueEqual(warnings(helper, plate), List.of(), "warnings");
+        helper.succeed();
+    }
+
+    /** Netherite's: fire and lava do not wear it. It goes with the head or the plating, and only with that. */
+    @GameTest(template = "empty")
+    public static void netheriteStaysFireResistant(GameTestHelper helper) {
+        for (Row row : rows()) {
+            boolean wanted = new ItemStack(row.from()).has(DataComponents.FIRE_RESISTANT);
+            helper.assertValueEqual(wanted, row.parts().contains("netherite"), row.from() + " is fire resistant in vanilla");
+            ItemStack made = craft(helper, new ItemStack(row.from()));
+            helper.assertValueEqual(made.has(DataComponents.FIRE_RESISTANT), wanted, "fire resistance of a converted " + row.from());
+            helper.assertValueEqual(made.canBeHurtBy(helper.getLevel().damageSources().lava()), !wanted, "lava wears a converted " + row.from());
+        }
+        ItemStack plate = craft(helper, new ItemStack(Items.NETHERITE_CHESTPLATE));
+        helper.assertTrue(swap(helper, plate, ForgeweaveItems.PART_MAILLE.get()).output().has(DataComponents.FIRE_RESISTANT),
+                "another maille must leave it");
+        helper.assertFalse(swap(helper, plate, ForgeweaveItems.PART_PLATING_CHESTPLATE.get()).output().has(DataComponents.FIRE_RESISTANT),
+                "another plating must take it away");
+        helper.succeed();
+    }
+
+    /** Leather keeps doing what it does in vanilla: warm in any piece, and boots that stand on powder snow. */
+    @GameTest(template = "empty")
+    public static void leatherStaysWarmAndLightOnSnow(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        helper.assertTrue(player.canFreeze(), "a bare player freezes");
+        for (Item item : VANILLA_ARMOR.get("leather")) {
+            ItemStack made = craft(helper, new ItemStack(item));
+            EquipmentSlot slot = ((ArmorItem) item).getEquipmentSlot();
+            player.setItemSlot(slot, made);
+            helper.assertFalse(player.canFreeze(), "a converted " + item + " must keep its wearer warm");
+            helper.assertValueEqual(PowderSnowBlock.canEntityWalkOnPowderSnow(player), item == Items.LEATHER_BOOTS, "walking on snow in " + item);
+            player.setItemSlot(slot, craft(helper, new ItemStack(VANILLA_ARMOR.get("iron").get(slotIndex(slot)))));
+            helper.assertTrue(player.canFreeze() && !PowderSnowBlock.canEntityWalkOnPowderSnow(player), "iron does neither");
+            player.setItemSlot(slot, ItemStack.EMPTY);
+        }
+        helper.assertValueEqual(warnings(helper, new ItemStack(foreign("lined_chestplate"))),
+                List.of("Will be lost: Protection from freezing"), "warnings for another mod's warm chestplate");
+        helper.succeed();
+    }
+
+    private static int slotIndex(EquipmentSlot slot) {
+        return List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET).indexOf(slot);
+    }
+
+    /** What the stats alone do not say: half the durability, and a mattock that is no hoe on leaves. */
+    @GameTest(template = "empty")
+    public static void whatGetsWorseIsWarnedAbout(GameTestHelper helper) {
+        String hoe = "Slower than a hoe on leaves and sculk";
+        helper.assertValueEqual(warnings(helper, new ItemStack(Items.IRON_HOE)), List.of(hoe), "iron hoe");
+        helper.assertValueEqual(warnings(helper, new ItemStack(Items.DIAMOND_HOE)), List.of("Durability falls from 1561 to 725", hoe), "diamond hoe");
+        helper.assertValueEqual(warnings(helper, new ItemStack(Items.NETHERITE_PICKAXE)), List.of("Durability falls from 2031 to 1090"), "netherite pickaxe");
+        helper.assertValueEqual(warnings(helper, new ItemStack(Items.IRON_PICKAXE)), List.of(), "iron pickaxe");
+        for (BlockState block : List.of(Blocks.OAK_LEAVES.defaultBlockState(), Blocks.SCULK.defaultBlockState())) {
+            helper.assertTrue(craft(helper, new ItemStack(Items.IRON_HOE)).getDestroySpeed(block)
+                    < new ItemStack(Items.IRON_HOE).getDestroySpeed(block), "the mattock must be slower on " + block);
+        }
         helper.succeed();
     }
 
@@ -264,10 +375,10 @@ public class GearConversionGameTests {
     public static void dyeAndBannerAreWarnedAbout(GameTestHelper helper) {
         ItemStack tunic = new ItemStack(Items.LEATHER_CHESTPLATE);
         tunic.set(DataComponents.DYED_COLOR, new DyedItemColor(0xFF0000, true));
-        helper.assertValueEqual(lost(helper, tunic), List.of("Dye"), "warnings for a dyed tunic");
+        helper.assertValueEqual(warnings(helper, tunic), List.of("Will be lost: Dye"), "warnings for a dyed tunic");
         ItemStack shield = new ItemStack(Items.SHIELD);
         shield.set(DataComponents.BASE_COLOR, DyeColor.RED);
-        helper.assertValueEqual(lost(helper, shield), List.of("Banner Pattern"), "warnings for a painted shield");
+        helper.assertValueEqual(warnings(helper, shield), List.of("Durability falls from 336 to 150", "Will be lost: Banner Pattern"), "warnings for a painted shield");
         helper.assertFalse(craft(helper, tunic).has(DataComponents.DYED_COLOR), "a color nothing draws must not stay on the item");
         helper.succeed();
     }
@@ -290,7 +401,8 @@ public class GearConversionGameTests {
                 ItemStack made = craft(helper, source);
                 helper.assertValueEqual(made.get(DataComponents.ENCHANTMENTS), source.get(DataComponents.ENCHANTMENTS),
                         "enchantments of a converted " + item);
-                helper.assertValueEqual(lost(helper, source), List.of(), "warnings for " + item);
+                helper.assertTrue(warnings(helper, source).stream().noneMatch(line -> line.startsWith("Will be lost")),
+                        item + " loses " + warnings(helper, source));
                 made.inventoryTick(helper.getLevel(), helper.makeMockPlayer(GameType.SURVIVAL), 0, false);
                 enchantments.forEach(enchantment -> helper.assertValueEqual(made.getEnchantmentLevel(holder(helper, enchantment)), 1,
                         enchantment.location() + " on a converted " + item + " after a tick"));
@@ -301,7 +413,7 @@ public class GearConversionGameTests {
             ItemStack made = craft(helper, odd);
             helper.assertValueEqual(made.getEnchantmentLevel(holder(helper, Enchantments.EFFICIENCY)), 3, "Efficiency");
             helper.assertValueEqual(made.getEnchantmentLevel(holder(helper, Enchantments.POWER)), 0, "Power on a pickaxe");
-            helper.assertValueEqual(lost(helper, odd), List.of("Power II"), "warnings for the odd pickaxe");
+            helper.assertValueEqual(warnings(helper, odd), List.of("Will be lost: Power II"), "warnings for the odd pickaxe");
         });
         helper.succeed();
     }
@@ -310,11 +422,10 @@ public class GearConversionGameTests {
     @GameTest(template = "empty")
     public static void enchantmentsStayBehindWhileOursCannotHaveThem(GameTestHelper helper) {
         with(ForgeweaveConfig.ALLOW_VANILLA_ENCHANTING, false, () -> {
-            ItemStack sword = new ItemStack(Items.IRON_SWORD);
-            sword.enchant(holder(helper, Enchantments.SHARPNESS), 3);
+            ItemStack sword = enchantedSword(helper);
             ItemStack made = craft(helper, sword);
             helper.assertTrue(made.is(ForgeweaveItems.TOOL_BROADSWORD.get()) && !made.isEnchanted(), "a plain broadsword, got " + made);
-            helper.assertValueEqual(lost(helper, sword), List.of("Sharpness III"), "warnings");
+            helper.assertValueEqual(warnings(helper, sword), List.of("Will be lost: Sharpness III"), "warnings");
 
             ItemStack helmet = new ItemStack(Items.IRON_HELMET);
             helmet.enchant(holder(helper, Enchantments.BINDING_CURSE), 1);
@@ -378,7 +489,6 @@ public class GearConversionGameTests {
                 "custom data", stack -> stack.set(DataComponents.CUSTOM_DATA, CustomData.of(data)),
                 "lore", stack -> stack.set(DataComponents.LORE, new ItemLore(List.of(Component.literal("A gift")))),
                 "unbreakable", stack -> stack.set(DataComponents.UNBREAKABLE, new Unbreakable(true)),
-                "fire resistance", stack -> stack.set(DataComponents.FIRE_RESISTANT, Unit.INSTANCE),
                 "a longer durability", stack -> stack.set(DataComponents.MAX_DAMAGE, 5000),
                 "another mod's component", stack -> stack.set(ForgeweaveDataComponents.ENERGY.get(), 100));
         extras.forEach((what, put) -> {
@@ -404,10 +514,11 @@ public class GearConversionGameTests {
         helper.succeed();
     }
 
-    /** An ability, reach, another swing, an energy buffer, or a plate the item never was. */
+    /** An ability, reach, another swing, an energy buffer, a plate it never was, one of vanilla's components too many, or an unknown tier. */
     @GameTest(template = "empty")
     public static void anotherModsSpecialGearStaysWhatItIs(GameTestHelper helper) {
-        for (String item : List.of("blink_pickaxe", "steel_dagger", "steel_pike", "powered_pickaxe", "studded_coat")) {
+        for (String item : List.of("blink_pickaxe", "steel_dagger", "steel_pike", "powered_pickaxe", "studded_coat",
+                "eternal_pickaxe", "tasty_pickaxe", "storied_pickaxe", "steel_paxel", "strange_pickaxe")) {
             assertStays(helper, new ItemStack(foreign(item)), item);
         }
         helper.succeed();
@@ -418,11 +529,14 @@ public class GearConversionGameTests {
     public static void aRuleAddsAnItemAndTheTagRefusesOne(GameTestHelper helper) {
         ItemStack ruled = new ItemStack(foreign("ruled_pickaxe"));
         helper.assertValueEqual(materials(craft(helper, ruled)), List.of("steel", "wood", "wood"), "parts of the ruled pickaxe");
-        CraftingInput input = CraftingInput.of(1, 1, List.of(ruled));
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        CraftingMenu menu = table(helper, player);
+        menu.getSlot(5).set(ruled);
+        menu.clicked(0, 0, ClickType.QUICK_MOVE, player);
+        helper.assertValueEqual(player.getInventory().countItem(ForgeweaveItems.TOOL_PICKAXE.get()), 1, "pickaxes made");
+        helper.assertTrue(menu.slots.subList(0, 10).stream().noneMatch(slot -> slot.hasItem()), "the old pickaxe must not stay in the grid");
         helper.assertValueEqual(materials(craft(helper, new ItemStack(foreign("hunting_bow")))), List.of("wood", "wood", "string"),
                 "parts of a bow with a rule for its kind and its material");
-        helper.assertTrue(helper.getLevel().getRecipeManager().getRemainingItemsFor(RecipeType.CRAFTING, input, helper.getLevel())
-                .stream().allMatch(ItemStack::isEmpty), "the pickaxe must not stay in the grid");
         assertStays(helper, new ItemStack(Items.CHAINMAIL_HELMET), "a tagged item with a rule");
         helper.succeed();
     }
@@ -448,6 +562,21 @@ public class GearConversionGameTests {
                 helper.assertValueEqual(GearConversion.examples(registries(helper)).size(), 0, "examples");
             });
         }
+        helper.succeed();
+    }
+
+    /** Vanilla gear that {@code disableReplacedGear} switches off converts like any other. */
+    @GameTest(template = "empty")
+    public static void switchedOffVanillaGearStillConverts(GameTestHelper helper) {
+        with(ForgeweaveConfig.ALLOW_VANILLA_ENCHANTING, true, () -> with(ForgeweaveConfig.DISABLE_REPLACED_GEAR, true, () -> {
+            for (Row row : rows()) {
+                ItemStack source = damaged(row.from(), 5);
+                source.enchant(holder(helper, Enchantments.UNBREAKING), 2);
+                ItemStack made = craft(helper, source);
+                helper.assertTrue(made.is(row.to()), row.from() + " must convert, got " + made);
+                helper.assertValueEqual(made.getEnchantmentLevel(holder(helper, Enchantments.UNBREAKING)), 2, "Unbreaking on " + made);
+            }
+        }));
         helper.succeed();
     }
 
@@ -497,18 +626,40 @@ public class GearConversionGameTests {
         helper.assertTrue(made.isEmpty(), what + " must not convert, got " + made);
     }
 
+    /** A crafting table that {@code player} has open. */
+    private static CraftingMenu table(GameTestHelper helper, ServerPlayer player) {
+        CraftingMenu menu = new CraftingMenu(1, player.getInventory(),
+                ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(new BlockPos(1, 1, 1))));
+        player.containerMenu = menu;
+        return menu;
+    }
+
+    /** What a player's crafting table shows for {@code items}. */
     private static ItemStack craft(GameTestHelper helper, ItemStack... items) {
-        List<ItemStack> grid = new ArrayList<>(List.of(items));
-        while (grid.size() < 9) {
-            grid.add(ItemStack.EMPTY);
+        ServerPlayer player = PLAYERS.computeIfAbsent(helper, GameTestHelper::makeMockServerPlayerInLevel);
+        CraftingMenu menu = table(helper, player);
+        for (int slot = 0; slot < items.length; slot++) {
+            menu.getSlot(1 + slot).set(items[slot].copy());
         }
-        CraftingInput input = CraftingInput.of(3, 3, grid);
+        player.containerMenu = player.inventoryMenu;
+        return menu.getSlot(0).getItem().copy();
+    }
+
+    /** What the recipes make of {@code item} when no player is there. */
+    private static ItemStack craftUnseen(GameTestHelper helper, ItemStack item) {
+        CraftingInput input = CraftingInput.of(1, 1, List.of(item));
         return helper.getLevel().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel())
                 .map(match -> match.value().assemble(input, registries(helper))).orElse(ItemStack.EMPTY);
     }
 
-    private static List<String> lost(GameTestHelper helper, ItemStack stack) {
-        return GearConversion.of(registries(helper), stack).orElseThrow().lost().stream().map(Component::getString).toList();
+    private static ItemStack enchantedSword(GameTestHelper helper) {
+        ItemStack sword = new ItemStack(Items.IRON_SWORD);
+        sword.enchant(holder(helper, Enchantments.SHARPNESS), 3);
+        return sword;
+    }
+
+    private static List<String> warnings(GameTestHelper helper, ItemStack stack) {
+        return GearConversion.of(registries(helper), stack).orElseThrow().warnings().stream().map(Component::getString).toList();
     }
 
     /** Swaps {@code part} for one of a material nothing vanilla is made of, and that has the stats for it. */

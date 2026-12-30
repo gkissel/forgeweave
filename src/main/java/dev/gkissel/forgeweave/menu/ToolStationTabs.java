@@ -14,6 +14,7 @@ import net.minecraft.world.item.ItemStack;
 
 import dev.gkissel.forgeweave.item.PartItem;
 import dev.gkissel.forgeweave.item.ToolItem;
+import dev.gkissel.forgeweave.tool.ToolConstants;
 
 /**
  * The Tool Station's selectable tabs and the slot arrangement each one puts the input slots in --
@@ -399,6 +400,19 @@ public final class ToolStationTabs {
             }
         }
         return List.copyOf(indices);
+    }
+
+    /**
+     * Whether a page of the selection grid must not end between two neighbouring tabs: the armor tabs
+     * stay together, and so do the ranged weapons.
+     */
+    public static boolean onOnePage(Tab one, Tab next) {
+        if (one.isRepair() || next.isRepair()) {
+            return false;
+        }
+        ToolConstants.Category category = one.entry().constants().category();
+        return category == next.entry().constants().category()
+                && (category == ToolConstants.Category.ARMOR || category == ToolConstants.Category.RANGED);
     }
 
     /**

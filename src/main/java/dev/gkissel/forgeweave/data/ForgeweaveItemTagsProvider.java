@@ -35,6 +35,7 @@ import dev.gkissel.forgeweave.item.ToolItem;
 import dev.gkissel.forgeweave.material.MaterialForm;
 import dev.gkissel.forgeweave.material.MaterialForms;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
+import dev.gkissel.forgeweave.tool.ReplacedGear;
 import dev.gkissel.forgeweave.trackb.TrackBAlloy;
 import dev.gkissel.forgeweave.trackb.TrackBOre;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -461,6 +462,28 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
         var takesLook = tag(TAKES_SEARED_LOOK);
         ForgeweaveItems.ITEMS.getEntries().stream().<Item>map(DeferredHolder::get)
                 .filter(SearedLookItem.class::isInstance).forEach(takesLook::add);
+
+        // What disableReplacedGear switches off. Item by item, because #minecraft:pickaxes and the rest hold our own
+        // tools and other mods'.
+        for (ReplacedGear.Family family : ReplacedGear.Family.values()) {
+            tag(ReplacedGear.ALL).addTag(family.tag());
+        }
+        tag(ReplacedGear.Family.HARVEST_TOOLS.tag())
+                .add(Items.WOODEN_PICKAXE, Items.STONE_PICKAXE, Items.IRON_PICKAXE, Items.GOLDEN_PICKAXE, Items.DIAMOND_PICKAXE, Items.NETHERITE_PICKAXE)
+                .add(Items.WOODEN_AXE, Items.STONE_AXE, Items.IRON_AXE, Items.GOLDEN_AXE, Items.DIAMOND_AXE, Items.NETHERITE_AXE)
+                .add(Items.WOODEN_SHOVEL, Items.STONE_SHOVEL, Items.IRON_SHOVEL, Items.GOLDEN_SHOVEL, Items.DIAMOND_SHOVEL, Items.NETHERITE_SHOVEL)
+                .add(Items.WOODEN_HOE, Items.STONE_HOE, Items.IRON_HOE, Items.GOLDEN_HOE, Items.DIAMOND_HOE, Items.NETHERITE_HOE);
+        tag(ReplacedGear.Family.MELEE_WEAPONS.tag())
+                .add(Items.WOODEN_SWORD, Items.STONE_SWORD, Items.IRON_SWORD, Items.GOLDEN_SWORD, Items.DIAMOND_SWORD, Items.NETHERITE_SWORD)
+                .add(Items.MACE, Items.SHIELD);
+        tag(ReplacedGear.Family.RANGED_WEAPONS.tag()).add(Items.BOW, Items.CROSSBOW);
+        tag(ReplacedGear.Family.ARMOR.tag())
+                .add(Items.LEATHER_HELMET, Items.LEATHER_CHESTPLATE, Items.LEATHER_LEGGINGS, Items.LEATHER_BOOTS)
+                .add(Items.CHAINMAIL_HELMET, Items.CHAINMAIL_CHESTPLATE, Items.CHAINMAIL_LEGGINGS, Items.CHAINMAIL_BOOTS)
+                .add(Items.IRON_HELMET, Items.IRON_CHESTPLATE, Items.IRON_LEGGINGS, Items.IRON_BOOTS)
+                .add(Items.GOLDEN_HELMET, Items.GOLDEN_CHESTPLATE, Items.GOLDEN_LEGGINGS, Items.GOLDEN_BOOTS)
+                .add(Items.DIAMOND_HELMET, Items.DIAMOND_CHESTPLATE, Items.DIAMOND_LEGGINGS, Items.DIAMOND_BOOTS)
+                .add(Items.NETHERITE_HELMET, Items.NETHERITE_CHESTPLATE, Items.NETHERITE_LEGGINGS, Items.NETHERITE_BOOTS);
 
         // #277 -- what a seared duct takes as a fluid filter; see SearedDuctBlockEntity#DUCT_CONTAINERS.
         tag(SearedDuctBlockEntity.DUCT_CONTAINERS).add(Items.BUCKET);
