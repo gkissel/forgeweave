@@ -312,6 +312,9 @@ public class ForgeweaveItemModelProvider extends ItemModelProvider {
         singleLayerModel(ForgeweaveItems.EXTRA_MODIFIER, derivedItem("extra_modifier"));
         // #429 -- necrotic bone, the same straight upstream port (materials/necrotic_bone.png).
         singleLayerModel(ForgeweaveItems.NECROTIC_BONE, derivedItem("necrotic_bone"));
+        // #1500 -- Vital's two hearts, original art from scripts/generate_vital_hearts.py.
+        singleLayerModel(ForgeweaveItems.FERAL_HEART, itemTexture("feral_heart"));
+        singleLayerModel(ForgeweaveItems.SOVEREIGN_HEART, itemTexture("sovereign_heart"));
 
         // #438 -- the two expanders, straight upstream texture ports like the six above
         // (materials/expander_w.png, materials/expander_h.png; NOTICE.md).

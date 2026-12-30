@@ -601,7 +601,7 @@ public final class ScreenshotHarness {
         HOLD_BOW_POSE, SETTLE_BOW_POSE, SETTLE_BOW_POSE_THIRD_PERSON,
         FIRE_BOW_SETUP, FIRE_BOW_DRAW, FIRE_BOW_CHECK,
         OPEN_SCREEN, SETTLE_SCREEN, OPEN_PLANNER, SETTLE_PLANNER, OPEN_BOOK, SETTLE_BOOK, OPEN_PONDER, SETTLE_PONDER,
-        OPEN_JEI, SETTLE_JEI, TWO_HANDED, DRYING_RACK, AOE_PREVIEW, SMALL_GADGETS, BROWNSTONE, NIGHT_VISION,
+        OPEN_JEI, SETTLE_JEI, TWO_HANDED, DRYING_RACK, VITAL, AOE_PREVIEW, SMALL_GADGETS, BROWNSTONE, NIGHT_VISION,
         DECORATIVE_SEARED, SEARED_LOOKS, WORN_FINISH, WIKI_PICTURES, DONE
     }
 
@@ -638,6 +638,7 @@ public final class ScreenshotHarness {
     private static final String BOOK_ONLY_PROPERTY = "forgeweave.screenshot_harness_book_only";
     /** Opt-in, {@code -PharnessDryingRackOnly}: capture the Drying Rack and its foods and exit. */
     private static final String DRYING_RACK_ONLY_PROPERTY = "forgeweave.screenshot_harness_drying_rack_only";
+    private static final String VITAL_ONLY_PROPERTY = "forgeweave.screenshot_harness_vital_only";
     /** Opt-in, {@code -PharnessWikiPictures=<list>}: draw the items the wiki shows and exit. */
     private static final String WIKI_PICTURES_PROPERTY = "forgeweave.screenshot_harness_wiki_pictures";
     /** Opt-in, {@code -PharnessSmallGadgetsOnly}: capture the small gadgets placed in the world and exit. */
@@ -897,6 +898,12 @@ public final class ScreenshotHarness {
                     advance(Stage.DONE);
                 }
             }
+            case VITAL -> {
+                if (VitalHarnessCaptures.tick(mc, origin, ScreenshotHarness::failCheck)) {
+                    finishHarness(mc);
+                    advance(Stage.DONE);
+                }
+            }
             case DRYING_RACK -> {
                 if (DryingRackHarnessCaptures.tick(mc, origin, ScreenshotHarness::failCheck)) {
                     finishHarness(mc);
@@ -1111,6 +1118,11 @@ public final class ScreenshotHarness {
         if (System.getProperty(WIKI_PICTURES_PROPERTY) != null) {
             mc.setScreen(null);
             advance(Stage.WIKI_PICTURES);
+            return;
+        }
+        if (Boolean.getBoolean(VITAL_ONLY_PROPERTY)) {
+            mc.setScreen(null);
+            advance(Stage.VITAL);
             return;
         }
         if (Boolean.getBoolean(DRYING_RACK_ONLY_PROPERTY)) {

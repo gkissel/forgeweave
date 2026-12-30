@@ -28,6 +28,7 @@ import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.api.combat.CombatSeam;
 import dev.gkissel.forgeweave.api.modifier.Modifier;
 import dev.gkissel.forgeweave.combat.Protection;
+import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 import dev.gkissel.forgeweave.item.ArmorPieceItem;
 import dev.gkissel.forgeweave.item.ToolItem;
 
@@ -136,11 +137,27 @@ public final class WornModifiers {
         }
     };
 
-    static final double VITAL_HEALTH = 2.0D;
+    public static final ResourceLocation VITAL_ID = id("vital");
 
-    /** 1 golden apple: +2 max health. See {@link #onLoggedIn} for how it survives a relog. */
-    public static final Modifier VITAL = attribute(null, 1, Attributes.MAX_HEALTH, VITAL_HEALTH,
-            AttributeModifier.Operation.ADD_VALUE);
+    /**
+     * +2 max health a level, by default. A golden apple buys the first and the hearts of {@link VitalHearts}
+     * the other two, each in a recipe of its own. See {@link #onLoggedIn} for how it survives a relog.
+     */
+    public static final Modifier VITAL = new Worn(null, 1) {
+        @Override
+        public void armorAttributes(int level, ResourceLocation id, EquipmentSlot slot, ItemAttributeModifiers.Builder out) {
+            double health = vitalHealth(level);
+            if (health > 0.0D) {
+                out.add(Attributes.MAX_HEALTH, new AttributeModifier(id, health, AttributeModifier.Operation.ADD_VALUE),
+                        EquipmentSlotGroup.bySlot(slot));
+            }
+        }
+    };
+
+    /** The max health {@code level} levels of Vital add to one piece. */
+    public static double vitalHealth(int level) {
+        return ForgeweaveConfig.read(ForgeweaveConfig.VITAL_HEALTH_PER_LEVEL) * level;
+    }
 
     static final int SWIFT_UNITS_PER_LEVEL = 16;
     static final double SWIFT_SPEED_PER_LEVEL = 0.10D;

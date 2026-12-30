@@ -29,6 +29,7 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 
 import dev.gkissel.forgeweave.api.modifier.Modifier;
+import dev.gkissel.forgeweave.client.StationText;
 import dev.gkissel.forgeweave.compat.apotheosis.ApotheosisSockets;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 import dev.gkissel.forgeweave.item.AmmoToolItem;
@@ -120,6 +121,7 @@ public final class ModifierApplication {
                         // (ForgeweaveModifiers#SURGEBOUND reads the same flag).
                         .filter(recipe -> ForgeweaveConfig.enabled(ForgeweaveConfig.POWAH_MODIFIERS)
                                 || !recipe.modifier().equals(ForgeweaveModifiers.SURGEBOUND_ID))
+                        .filter(VitalHearts::allows)
                         .toList())
                 .orElse(List.of());
     }
@@ -171,8 +173,10 @@ public final class ModifierApplication {
             }
         }
         // Restores first-slot order (the resolve() javadoc's existing "order of the first slot it
-        // appears in" rule) now that specificity, not slot order, chose which recipes survived.
-        accepted.sort(Comparator.comparingInt(recipe -> recipe.matchingSlots(freeSlots).nextSetBit(0)));
+        // appears in" rule) now that specificity, not slot order, chose which recipes survived. A recipe
+        // that needs a level goes after the one that buys it, whichever slot each is in (#1500).
+        accepted.sort(Comparator.comparingInt(ModifierRecipe::requiresLevel)
+                .thenComparingInt(recipe -> recipe.matchingSlots(freeSlots).nextSetBit(0)));
         return accepted;
     }
 
@@ -320,6 +324,19 @@ public final class ModifierApplication {
         Optional<Component> unsupported = unsupportedToolReason(registries, recipe, tool);
         if (unsupported.isPresent()) {
             return Outcome.rejected(unsupported.get());
+        }
+        ModifierEntry existing = ForgeweaveModifiers.entry(tool, recipe.modifier());
+        int level = existing == null ? 0 : existing.level();
+        if (level < recipe.requiresLevel()) {
+            return Outcome.rejected(Component.translatable("gui.forgeweave.modifier.needs_level", name(recipe.modifier()),
+                    ForgeweaveModifiers.displayLevel(recipe.modifier(), recipe.requiresLevel())));
+        }
+        if (level >= recipe.maxLevel() && fusedLevel(tool, recipe.modifier()) == 0
+                && ModifierCost.recipesOf(registries, recipe.modifier()).stream()
+                        .anyMatch(other -> other.requiresLevel() > 0 && other.maxLevel() > level)) {
+            // "Maximum level" would be wrong here: the next level is bought with something else.
+            return Outcome.rejected(Component.translatable("gui.forgeweave.modifier.next_level_reagent",
+                    name(recipe.modifier()), ForgeweaveModifiers.displayLevel(recipe.modifier(), level) + 1));
         }
         // #1498: whatever this one replaces comes off first, so its slot can pay for the newcomer.
         tool = ModifierReplacement.makeRoomFor(tool, recipe.modifier());
@@ -1087,6 +1104,12 @@ public final class ModifierApplication {
         if (fortifiedWith != null) {
             return Component.translatable("modifier.forgeweave.fortification.material_description",
                     materialName(fortifiedWith));
+        }
+        if (WornModifiers.VITAL_ID.equals(id)) {
+            // The server sets the number, so the sentence cannot have it typed in.
+            double health = WornModifiers.vitalHealth(1);
+            return Component.translatable("modifier.forgeweave.vital.description", StationText.formatNumber((float) health),
+                    StationText.formatNumber((float) health * 4));
         }
         return Component.translatable("modifier." + id.getNamespace() + "." + id.getPath() + ".description");
     }

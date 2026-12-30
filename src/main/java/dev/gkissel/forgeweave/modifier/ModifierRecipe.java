@@ -69,6 +69,9 @@ import dev.gkissel.forgeweave.api.modifier.Modifier;
  *       and {@link ModifierApplication#resolve}, which prefers whichever satisfied recipe consumes the
  *       largest matching set of the station's input items when two recipes would otherwise both claim
  *       the same item (a lone nether star is soulbound's reagent too).
+ *   <li>{@code requires_level} -- optional, default 0, in the units of {@code max_level}. The station
+ *       refuses the reagent until the item already has this much of the modifier. Vital's Feral Heart
+ *       is {@code requires_level: 1, max_level: 2} (issue #1500), so it buys the second level only.
  * </ul>
  *
  * <p>Registered as a NeoForge datapack registry with a network codec, exactly as
@@ -78,7 +81,7 @@ import dev.gkissel.forgeweave.api.modifier.Modifier;
  */
 public record ModifierRecipe(
         ResourceLocation modifier, List<Reagent> reagents, int cost, int maxLevel, List<Integer> costPerLevel,
-        boolean requireAllReagents) {
+        boolean requireAllReagents, int requiresLevel) {
 
     public static final ResourceKey<Registry<ModifierRecipe>> REGISTRY = ResourceKey.createRegistryKey(
             ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, "modifier_recipe"));
@@ -86,7 +89,7 @@ public record ModifierRecipe(
     /** Pre-#776 recipes: no {@code require_all_reagents} field, so the legacy OR reading applies. */
     public ModifierRecipe(ResourceLocation modifier, List<Reagent> reagents, int cost, int maxLevel,
             List<Integer> costPerLevel) {
-        this(modifier, reagents, cost, maxLevel, costPerLevel, false);
+        this(modifier, reagents, cost, maxLevel, costPerLevel, false, 0);
     }
 
     /** One accepted reagent and how many application units a single item of it is worth. */
@@ -117,7 +120,8 @@ public record ModifierRecipe(
             ExtraCodecs.POSITIVE_INT.fieldOf("max_level").forGetter(ModifierRecipe::maxLevel),
             ExtraCodecs.POSITIVE_INT.listOf().optionalFieldOf("cost_per_level", List.of())
                     .forGetter(ModifierRecipe::costPerLevel),
-            Codec.BOOL.optionalFieldOf("require_all_reagents", false).forGetter(ModifierRecipe::requireAllReagents))
+            Codec.BOOL.optionalFieldOf("require_all_reagents", false).forGetter(ModifierRecipe::requireAllReagents),
+            ExtraCodecs.NON_NEGATIVE_INT.optionalFieldOf("requires_level", 0).forGetter(ModifierRecipe::requiresLevel))
             .apply(instance, ModifierRecipe::new));
 
     /**

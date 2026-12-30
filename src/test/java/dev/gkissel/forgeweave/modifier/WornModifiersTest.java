@@ -110,6 +110,24 @@ class WornModifiersTest {
         }
     }
 
+    /** Issue #1500: each heart buys one level, and only on a piece that has the level before it. */
+    @Test
+    void eachHeartBuysTheLevelAfterTheOneItNeeds() throws Exception {
+        Map<String, Item> hearts = Map.of("vital_2_feral_heart", ForgeweaveItems.FERAL_HEART.get(),
+                "vital_3_sovereign_heart", ForgeweaveItems.SOVEREIGN_HEART.get());
+        for (Map.Entry<String, Item> heart : hearts.entrySet()) {
+            ModifierRecipe recipe = shippedRecipe(heart.getKey());
+            assertEquals(WornModifiers.VITAL_ID, recipe.modifier());
+            assertTrue(recipe.matches(new ItemStack(heart.getValue())), heart.getKey());
+            assertFalse(recipe.matches(new ItemStack(Items.GOLDEN_APPLE)), heart.getKey());
+            assertEquals(1, recipe.cost());
+            assertEquals(1, recipe.maxLevel() - recipe.requiresLevel(), heart.getKey() + " buys one level");
+        }
+        assertEquals(0, shippedRecipe("vital").requiresLevel(), "the golden apple still starts it");
+        assertEquals(3, shippedRecipe("vital_3_sovereign_heart").maxLevel());
+        assertEquals(3, ForgeweaveModifiers.occupiedSlots(WornModifiers.VITAL_ID, 3), "one slot a level");
+    }
+
     /** The attributes {@code name} at {@code units} items puts on the wearer of {@code slot}. */
     private static ItemAttributeModifiers attributes(String name, int units, EquipmentSlot slot) {
         ItemStack piece = new ItemStack(ForgeweaveItems.ARMOR_BOOTS.get());
@@ -132,6 +150,8 @@ class WornModifiersTest {
     void theAttributeNumbersPerLevel() {
         AttributeModifier.Operation add = AttributeModifier.Operation.ADD_VALUE;
         assertAttribute("vital", 1, Attributes.MAX_HEALTH, 2.0, add);
+        assertAttribute("vital", 2, Attributes.MAX_HEALTH, 4.0, add);
+        assertAttribute("vital", 3, Attributes.MAX_HEALTH, 6.0, add);
         assertAttribute("swift", 16, Attributes.MOVEMENT_SPEED, 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         assertAttribute("swift", 48, Attributes.MOVEMENT_SPEED, 0.3, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         assertAttribute("springy", 2, Attributes.SAFE_FALL_DISTANCE, 2.0, add);

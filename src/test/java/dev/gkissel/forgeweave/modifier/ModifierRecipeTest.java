@@ -469,6 +469,20 @@ class ModifierRecipeTest {
         assertTrue(combo().requireAllReagents());
     }
 
+    /** Issue #1500: a recipe without {@code requires_level} starts from nothing, and one with it survives a round trip. */
+    @Test
+    void requiresLevelDefaultsToZeroAndRoundTrips() {
+        assertEquals(0, shipped().requiresLevel());
+        assertEquals(0, combo().requiresLevel());
+        ModifierRecipe later = parse("""
+                {"modifier": "forgeweave:vital", "reagent": {"item": "forgeweave:feral_heart"}, "max_level": 2,
+                 "requires_level": 1}
+                """);
+        assertEquals(1, later.requiresLevel());
+        JsonElement written = ModifierRecipe.CODEC.encodeStart(JsonOps.INSTANCE, later).getOrThrow();
+        assertEquals(1, written.getAsJsonObject().get("requires_level").getAsInt());
+    }
+
     // ------------------------------------------------------------------ #781: AND-layout slot count
 
     /**

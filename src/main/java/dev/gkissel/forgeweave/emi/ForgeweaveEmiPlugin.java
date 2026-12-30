@@ -53,6 +53,7 @@ import dev.gkissel.forgeweave.menu.ForgeweaveMenus;
 import dev.gkissel.forgeweave.menu.ModifierWorktableMenu;
 import dev.gkissel.forgeweave.menu.PartBuilderMenu;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
+import dev.gkissel.forgeweave.modifier.VitalHearts;
 import dev.gkissel.forgeweave.recipe.RetexturedShapedRecipe;
 import dev.gkissel.forgeweave.recipe.SearedLookRecipe;
 
@@ -130,6 +131,10 @@ public final class ForgeweaveEmiPlugin implements EmiPlugin {
             registry.addRecipe(new EmiInfoRecipe(List.of(EmiStack.of(ForgeweaveItems.MENDING_MOSS.get())),
                     List.of(Component.translatable("tooltip.forgeweave.mending_moss.source")),
                     ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, "/info/mending_moss")));
+            for (VitalHearts heart : VitalHearts.obtainable()) {
+                registry.addRecipe(new EmiInfoRecipe(List.of(EmiStack.of(heart.item())), heart.source(),
+                        ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, "/info/" + heart.getSerializedName())));
+            }
         }
     }
 

@@ -303,6 +303,27 @@ public final class ForgeweaveConfig {
      */
     public static final ModConfigSpec.BooleanValue SEARED_LOOKS;
 
+    /**
+     * Vital's levels 2 and 3 and the hearts that pay for them (issue #1500). Off, no mob drops a heart, no
+     * heart is listed and the station takes neither level. Vital's first level stays, and so does every
+     * level a piece already has.
+     *
+     * @see #HARVEST_TOOLS
+     */
+    public static final ModConfigSpec.BooleanValue VITAL_HEARTS;
+
+    /** Max health one level of Vital adds to one piece. Read through {@link #read}, as the four below it are. */
+    public static final ModConfigSpec.DoubleValue VITAL_HEALTH_PER_LEVEL;
+
+    /** The chance that a mob in {@code #forgeweave:drops_feral_heart} drops its heart. */
+    public static final ModConfigSpec.DoubleValue FERAL_HEART_CHANCE;
+
+    /** What each level of Looting adds to {@link #FERAL_HEART_CHANCE}. */
+    public static final ModConfigSpec.DoubleValue FERAL_HEART_LOOTING_BONUS;
+
+    /** The chance that a mob in {@code #forgeweave:drops_sovereign_heart} drops its heart. Looting never counts. */
+    public static final ModConfigSpec.DoubleValue SOVEREIGN_HEART_CHANCE;
+
     /** The most items one Caster cycle may melt or cast, whatever the size of its multiblock. */
     public static final ModConfigSpec.IntValue SEARED_CASTER_MAX_BATCH;
 
@@ -1300,6 +1321,26 @@ public final class ForgeweaveConfig {
                         "next to every core, for walls and for building elsewhere. With this off the ones that",
                         "already have a look keep it and grout still takes it off, but no more can be made.")
                 .define("searedLooks", true);
+        VITAL_HEARTS = builder
+                .comment("If true, strong mobs and bosses drop the hearts that raise Vital to levels 2 and 3. With this",
+                        "off none drop and the Tool Station takes neither level. Armor that already has them",
+                        "keeps them. Which mobs count is up to the entity tags forgeweave:drops_feral_heart",
+                        "and forgeweave:drops_sovereign_heart.")
+                .define("vitalHearts", true);
+        VITAL_HEALTH_PER_LEVEL = builder
+                .comment("How much max health each level of Vital adds per armor piece. 2.0 is one heart, which",
+                        "makes 22 hearts with a full set at level 3. At 1.0 the same set makes 16.")
+                .defineInRange("vitalHealthPerLevel", 2.0D, 0.0D, 20.0D);
+        FERAL_HEART_CHANCE = builder
+                .comment("The chance that a strong mob drops a Feral Heart, from 0.0 to 1.0. A player has to have hit",
+                        "it in the last 5 seconds, as for a blaze rod.")
+                .defineInRange("feralHeartChance", 0.04D, 0.0D, 1.0D);
+        FERAL_HEART_LOOTING_BONUS = builder
+                .comment("How much each level of Looting adds to feralHeartChance.")
+                .defineInRange("feralHeartLootingBonus", 0.01D, 0.0D, 1.0D);
+        SOVEREIGN_HEART_CHANCE = builder
+                .comment("The chance that a boss drops a Sovereign Heart, from 0.0 to 1.0. Looting does not change it.")
+                .defineInRange("sovereignHeartChance", 1.0D, 0.0D, 1.0D);
         builder.pop();
         CONTENT_SPEC = builder.build();
 
@@ -1656,7 +1697,7 @@ public final class ForgeweaveConfig {
 
         CLASSIC_OFF = Set.of(
                 ARMOR, ARMOR_OVERFLOW, TOOL_LEVELING, MODIFIER_WORKTABLE, BORDERLESS_GLASS, CLEAR_GLASS_PANES, SEARED_CASTER,
-                LUMBER_AXE_SNEAK, DECORATIVE_SEARED_BLOCKS, SEARED_LOOKS,
+                LUMBER_AXE_SNEAK, DECORATIVE_SEARED_BLOCKS, SEARED_LOOKS, VITAL_HEARTS,
                 MODERN_MATERIALS, TRACK_B_MATERIALS, GEN_TRACK_B_ORES,
                 ENERGIZED_TANK, DRACONIC_FUSION, DRACONIC_MODULES, CREATE_GOGGLES, CREATE_RECIPES,
                 APOTHEOSIS_SOCKETS, APOTHEOSIS_AFFIXES, APOTHEOSIS_ENCHANTING, POWAH_MODIFIERS,

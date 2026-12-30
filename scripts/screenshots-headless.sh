@@ -9,6 +9,7 @@
 #   scripts/screenshots-headless.sh -PharnessTwoHandedOnly    just how the broadsword is held
 #   scripts/screenshots-headless.sh -PharnessWornFinishOnly    just worn armor in its materials' finishes
 #   scripts/screenshots-headless.sh -PharnessDryingRackOnly    just the Drying Rack and its foods
+#   scripts/screenshots-headless.sh -PharnessVitalOnly    just Vital's health bars and its two hearts
 #   scripts/screenshots-headless.sh -PharnessNightVisionOnly    just the Night Vision helmet
 #   scripts/screenshots-headless.sh -PharnessDecorativeSearedOnly    just the decorative seared blocks
 #   scripts/screenshots-headless.sh -PharnessSearedLooksOnly    just the looks a seared block can keep

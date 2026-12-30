@@ -3,6 +3,7 @@ package dev.gkissel.forgeweave.client.book;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -10,6 +11,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.IntFunction;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 import javax.annotation.Nullable;
 
@@ -56,8 +58,10 @@ import dev.gkissel.forgeweave.material.Material;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
 import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
 import dev.gkissel.forgeweave.api.modifier.Modifier;
+import dev.gkissel.forgeweave.modifier.ModifierApplication;
 import dev.gkissel.forgeweave.modifier.ModifierEntry;
 import dev.gkissel.forgeweave.modifier.ModifierRecipe;
+import dev.gkissel.forgeweave.modifier.VitalHearts;
 
 /**
  * The guide book's screen, a 1:1 port of the 1.12 engine's chrome and flow (issue #430): Mantle's
@@ -868,7 +872,7 @@ public class BookScreen extends Screen {
         String base = "modifier." + id.getNamespace() + "." + id.getPath();
         titleBlock(blocks, Component.translatable(base + ".name")
                 .withStyle(Style.EMPTY.withColor(ForgeweaveModifiers.color(id))));
-        bodyBlocks(blocks, Component.translatable(base + ".description"));
+        bodyBlocks(blocks, ModifierApplication.description(id));
         bulletBlocks(blocks, ModifyPageContent.MODIFIER_EFFECTS_TITLE,
                 i -> ModifyPageContent.modifierEffectKey(id, i));
         modifierDiagramBlock(blocks, id);
@@ -1018,10 +1022,15 @@ public class BookScreen extends Screen {
         if (this.minecraft == null || this.minecraft.level == null) {
             return List.of();
         }
-        return this.minecraft.level.registryAccess().registryOrThrow(ModifierRecipe.REGISTRY).stream()
-                .filter(recipe -> recipe.modifier().equals(id))
-                .findFirst()
-                .map(BookScreen::reagentSlotsOf)
+        List<ModifierRecipe> recipes = this.minecraft.level.registryAccess().registryOrThrow(ModifierRecipe.REGISTRY)
+                .stream().filter(recipe -> recipe.modifier().equals(id)).filter(VitalHearts::allows).toList();
+        // Vital's hearts take their turn in the golden apple's slot (issue #1500).
+        List<ItemStack> later = recipes.stream().skip(1).filter(recipe -> recipe.requiresLevel() > 0)
+                .sorted(Comparator.comparingInt(ModifierRecipe::requiresLevel))
+                .flatMap(recipe -> Arrays.stream(recipe.reagent().getItems())).toList();
+        return recipes.stream().findFirst().map(BookScreen::reagentSlotsOf)
+                .map(slots -> later.isEmpty() ? slots
+                        : List.of(Stream.concat(slots.getFirst().stream(), later.stream()).toList()))
                 .orElse(List.of());
     }
 

@@ -1,0 +1,69 @@
+{
+    decoder: "item_stack",
+    expect: {
+        components: {
+            "forgeweave:armor_stats": {
+                armor: 7.0f,
+                durability: 240,
+                knockback_resistance: 0.0f,
+                toughness: 0.0f
+            },
+            "forgeweave:enchantability": 14,
+            "forgeweave:modifiers": [
+                {
+                    id: "forgeweave:vital",
+                    level: 1
+                }
+            ],
+            "forgeweave:tool_materials": {
+                head: "forgeweave:iron",
+                parts: [
+                    "forgeweave:iron",
+                    "forgeweave:iron",
+                    "forgeweave:iron"
+                ]
+            },
+            "forgeweave:traits": [
+                "forgeweave:projectile_protection",
+                "forgeweave:magnetic"
+            ],
+            "minecraft:damage": 0,
+            "minecraft:max_damage": 240
+        },
+        id: "forgeweave:heavy_chestplate"
+    },
+    nbt: {
+        components: {
+            "forgeweave:armor_stats": {
+                armor: 7.0f,
+                durability: 240,
+                knockback_resistance: 0.0f,
+                toughness: 0.0f
+            },
+            "forgeweave:enchantability": 14,
+            "forgeweave:modifiers": [
+                {
+                    id: "forgeweave:vital",
+                    level: 1
+                }
+            ],
+            "forgeweave:tool_materials": {
+                head: "forgeweave:iron",
+                parts: [
+                    "forgeweave:iron",
+                    "forgeweave:iron",
+                    "forgeweave:iron"
+                ]
+            },
+            "forgeweave:traits": [
+                "forgeweave:projectile_protection",
+                "forgeweave:magnetic"
+            ],
+            "minecraft:damage": 0,
+            "minecraft:max_damage": 240
+        },
+        count: 1,
+        id: "forgeweave:heavy_chestplate"
+    },
+    what: "#1352: an iron heavy chestplate with Vital from before it had more than one level (#1500). The piece stores the id and the level and nothing else, so it stays at level 1 with +2 max health, and a Feral Heart takes it on from there."
+}
