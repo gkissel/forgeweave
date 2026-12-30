@@ -1,8 +1,9 @@
 package dev.gkissel.forgeweave.emi;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
-import java.util.Optional;
+import java.util.stream.IntStream;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -15,6 +16,7 @@ import dev.emi.emi.api.recipe.handler.EmiCraftContext;
 import dev.emi.emi.api.recipe.handler.StandardRecipeHandler;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
+import dev.emi.emi.api.widget.Bounds;
 import dev.emi.emi.api.widget.Widget;
 
 import dev.gkissel.forgeweave.menu.ToolStationMenu;
@@ -44,6 +46,31 @@ final class ToolStationRecipeHandler implements StandardRecipeHandler<ToolStatio
             ToolStationMenu.BINDING_SLOT, ToolStationMenu.HANDLE_SLOT,
             ToolStationMenu.EXTRA_SLOT_1, ToolStationMenu.EXTRA_SLOT_2, ToolStationMenu.EXTRA_SLOT_3};
 
+    /** EMI's own red over a slot with something missing. */
+    private static final int MISSING_COLOR = 0x44FF0000;
+
+    /**
+     * Fills a recipe that goes around the tool in the station. On a server without EMI the client moves the
+     * items itself, and empties {@link #getCraftingSlots(ToolStationMenu)} to do it. That has to leave out
+     * the tool's slot here, or the reagents end up around nothing.
+     */
+    private final StandardRecipeHandler<ToolStationMenu> aroundTheTool = new StandardRecipeHandler<>() {
+        @Override
+        public List<Slot> getInputSources(ToolStationMenu menu) {
+            return ToolStationRecipeHandler.this.getInputSources(menu);
+        }
+
+        @Override
+        public List<Slot> getCraftingSlots(ToolStationMenu menu) {
+            return Arrays.stream(FREE_SLOTS).mapToObj(menu::getSlot).toList();
+        }
+
+        @Override
+        public boolean supportsRecipe(EmiRecipe recipe) {
+            return ToolStationRecipeHandler.this.supportsRecipe(recipe);
+        }
+    };
+
     @Override
     public boolean supportsRecipe(EmiRecipe recipe) {
         EmiRecipeCategory category = recipe.getCategory();
@@ -64,12 +91,18 @@ final class ToolStationRecipeHandler implements StandardRecipeHandler<ToolStatio
 
     @Override
     public List<Slot> getCraftingSlots(EmiRecipe recipe, ToolStationMenu menu) {
-        int count = recipe.getInputs().size();
-        List<Slot> slots = new ArrayList<>(count);
-        for (int i = 0; i < count; i++) {
-            slots.add(menu.getSlot(slotFor(recipe, i)));
-        }
-        return slots;
+        return Arrays.stream(slotOrder(recipe instanceof AssemblyEmiRecipe, recipe.getCategory()))
+                .mapToObj(menu::getSlot).toList();
+    }
+
+    /**
+     * Which slots a fill goes over, the recipe's inputs into the first of them in order. EMI empties all
+     * of them first, so the ones past the last input are here to lose what an earlier recipe left there:
+     * the station would apply that too. The tool stays put where the recipe does not name one.
+     */
+    static int[] slotOrder(boolean assembly, EmiRecipeCategory category) {
+        return assembly || category == ForgeweaveEmiCategories.TOOL_REPAIR
+                ? IntStream.range(0, ToolStationMenu.INPUT_SLOTS).toArray() : FREE_SLOTS.clone();
     }
 
     @Override
@@ -88,7 +121,7 @@ final class ToolStationRecipeHandler implements StandardRecipeHandler<ToolStatio
             return false;
         }
         if (recipe instanceof ModifierApplicationEmiRecipe modifier) {
-            return payable(modifier, context).isPresent();
+            return modifier.paidWith(context.getInventory()).isPresent();
         }
         return tabFor(recipe) >= 0 && StandardRecipeHandler.super.canCraft(recipe, context);
     }
@@ -97,25 +130,26 @@ final class ToolStationRecipeHandler implements StandardRecipeHandler<ToolStatio
     public boolean craft(EmiRecipe recipe, EmiCraftContext<ToolStationMenu> context) {
         selectTab(context.getScreenHandler(), tabFor(recipe));
         if (recipe instanceof ModifierApplicationEmiRecipe modifier) {
-            return payable(modifier, context).filter(paid -> StandardRecipeHandler.super.craft(paid,
-                    withinTheSlots(paid, context))).isPresent();
+            return modifier.paidWith(context.getInventory())
+                    .filter(paid -> aroundTheTool.craft(paid, withinTheSlots(paid, context))).isPresent();
         }
-        return StandardRecipeHandler.super.craft(recipe, context);
+        return recipe.getCategory() == ForgeweaveEmiCategories.EMBOSSING ? aroundTheTool.craft(recipe, context)
+                : StandardRecipeHandler.super.craft(recipe, context);
     }
 
     @Override
     public void render(EmiRecipe recipe, EmiCraftContext<ToolStationMenu> context, List<Widget> widgets, GuiGraphics draw) {
-        // Marks what is missing of the way to pay that is on screen, the first one of the list.
-        EmiRecipe shown = recipe instanceof ModifierApplicationEmiRecipe modifier
-                ? modifier.paidWith().stream().findFirst().orElse(modifier) : recipe;
-        StandardRecipeHandler.super.render(shown, context, widgets, draw);
-    }
-
-    /** {@code modifier} with a way to pay the player has everything for, the one on screen before any other. */
-    private Optional<ModifierApplicationEmiRecipe> payable(ModifierApplicationEmiRecipe modifier,
-            EmiCraftContext<ToolStationMenu> context) {
-        return modifier.paidWith().stream()
-                .filter(paid -> StandardRecipeHandler.super.canCraft(paid, context)).findFirst();
+        if (!(recipe instanceof ModifierApplicationEmiRecipe modifier)) {
+            StandardRecipeHandler.super.render(recipe, context, widgets, draw);
+            return;
+        }
+        List<Boolean> missing = modifier.missingFrom(context.getInventory());
+        for (Widget widget : widgets) {
+            if (widget instanceof ModifierApplicationEmiRecipe.ReagentSlotWidget slot && missing.get(slot.slot())) {
+                Bounds bounds = slot.getBounds();
+                draw.fill(bounds.left(), bounds.top(), bounds.right(), bounds.bottom(), MISSING_COLOR);
+            }
+        }
     }
 
     /**
@@ -126,7 +160,7 @@ final class ToolStationRecipeHandler implements StandardRecipeHandler<ToolStatio
         List<Slot> slots = getCraftingSlots(paid, context.getScreenHandler());
         int most = Integer.MAX_VALUE;
         int loaded = Integer.MAX_VALUE;
-        for (int i = 0; i < slots.size(); i++) {
+        for (int i = 0; i < paid.getInputs().size(); i++) {
             EmiIngredient input = paid.getInputs().get(i);
             if (!input.isEmpty()) {
                 ItemStack held = slots.get(i).getItem();
@@ -139,17 +173,6 @@ final class ToolStationRecipeHandler implements StandardRecipeHandler<ToolStatio
         }
         return new EmiCraftContext<>(context.getScreen(), context.getInventory(), context.getType(),
                 context.getDestination(), Math.min(context.getAmount(), Math.max(0, most - loaded)));
-    }
-
-    /** The menu slot the recipe's {@code input}-th input goes in. */
-    private static int slotFor(EmiRecipe recipe, int input) {
-        if (recipe instanceof AssemblyEmiRecipe) {
-            return input;
-        }
-        if (recipe.getCategory() == ForgeweaveEmiCategories.TOOL_REPAIR) {
-            return input == 0 ? ToolStationMenu.HEAD_SLOT : ToolStationMenu.BINDING_SLOT;
-        }
-        return FREE_SLOTS[input];
     }
 
     /** The tab a recipe is made on: the tool's own for assembly, the repair tab for everything else. */

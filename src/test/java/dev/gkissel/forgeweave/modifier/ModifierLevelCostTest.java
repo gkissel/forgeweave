@@ -4,7 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.function.ToIntFunction;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -70,17 +73,32 @@ class ModifierLevelCostTest {
         assertTrue(page.levelLines().isEmpty(), "one level, nothing to tell apart");
     }
 
+    /** The cap cuts the third level short, so it costs less and gets its own page. */
     @Test
     void levelsWithTheirOwnCostGetTheirOwnPage() {
-        List<ModifierLevelCost> pages = pages(new ModifierRecipe(id("mypack:slow_start"),
-                List.of(reagent(Items.LAPIS_LAZULI, 1)), 1, 280, List.of(60, 60, 160)));
+        List<ModifierLevelCost> pages = pages(recipe("haste", 2, 130, reagent(Items.REDSTONE, 1)));
 
         assertEquals(2, pages.size());
-        assertEquals("60 lapis_lazuli", text(pages.get(0).way(0)));
+        assertEquals("64 redstone, 36 redstone", text(pages.get(0).way(0)));
         assertEquals(List.of("per_level", "levels"), keys(pages.get(0).levelLines()));
-        assertEquals("64 lapis_lazuli, 64 lapis_lazuli, 32 lapis_lazuli", text(pages.get(1).way(0)));
+        assertEquals("60 redstone", text(pages.get(1).way(0)));
         assertEquals(List.of("one_level"), keys(pages.get(1).levelLines()));
         assertEquals(3, pages.get(1).firstLevel());
+    }
+
+    /**
+     * {@code cost_per_level} moves the enchantments a level grants and nothing else. The tool's tooltip and
+     * the planner count levels by the modifier's own units, so the page has to as well.
+     */
+    @Test
+    void aCostPerLevelDoesNotChangeTheLevelsShown() {
+        ModifierRecipe recipe = new ModifierRecipe(id("haste"), List.of(reagent(Items.REDSTONE, 1)), 1, 150, List.of(25, 125));
+
+        ModifierLevelCost page = only(recipe);
+
+        assertEquals("50 redstone", text(page.way(0)));
+        assertEquals(ForgeweaveModifiers.displayLevel(recipe.modifier(), recipe.maxLevel()), page.levelCap());
+        assertEquals(3, page.lastLevel());
     }
 
     /** Surgebound's shape: a recipe per level, each of which only buys its own. */
@@ -122,11 +140,57 @@ class ModifierLevelCostTest {
         assertEquals(List.of("exact_count"), keys(ModifierLevelCost.exactLine(stack)));
     }
 
-    /** Nothing smaller makes up the last 2 of 10 units, so it takes a third block. */
+    /** 12 blocks are 48 units, and nothing smaller makes up the last 2, so it takes a thirteenth. */
     @Test
     void aLevelThatWholeItemsMissTakesOneMore() {
-        assertEquals("3 quartz_block", text(only(new ModifierRecipe(id("mypack:edge"),
-                List.of(reagent(Items.QUARTZ_BLOCK, 4)), 1, 10, List.of(10))).way(0)));
+        assertEquals("13 quartz_block", text(only(recipe("haste", 1, 50, reagent(Items.QUARTZ_BLOCK, 4))).way(0)));
+    }
+
+    @Test
+    void payingTakesTheWayOnScreenOrTheOneThePlayerHas() {
+        ModifierLevelCost page = only(recipe("haste", 1, 250, reagent(Items.REDSTONE, 1), reagent(Items.REDSTONE_BLOCK, 9)));
+
+        assertEquals("50 redstone", text(page.pay(0, held(Items.REDSTONE, 60, Items.REDSTONE_BLOCK, 9)).orElseThrow()));
+        assertEquals("5 redstone_block, 5 redstone", text(page.pay(1, held(Items.REDSTONE, 60, Items.REDSTONE_BLOCK, 9)).orElseThrow()));
+        assertEquals("5 redstone_block, 5 redstone", text(page.pay(0, held(Items.REDSTONE, 6, Items.REDSTONE_BLOCK, 9)).orElseThrow()));
+        assertTrue(page.pay(0, held(Items.REDSTONE, 49)).isEmpty());
+        assertEquals(List.of(true, false), page.missing(1, held(Items.REDSTONE, 49)));
+        assertEquals(List.of(true, false), page.missing(0, held(Items.REDSTONE, 49)));
+    }
+
+    /** A slot with several items to choose from needs the whole amount of one of them. */
+    @Test
+    void aReagentWithSeveralItemsNeedsTheFullAmountOfOne() {
+        ModifierLevelCost page = only(new ModifierRecipe(id("mypack:tidal"), List.of(
+                new ModifierRecipe.Reagent(Ingredient.of(Items.COD, Items.SALMON), 8), reagent(Items.HEART_OF_THE_SEA, 1)),
+                1, 1, List.of(), true));
+
+        assertTrue(page.pay(0, held(Items.COD, 7, Items.SALMON, 7, Items.HEART_OF_THE_SEA, 1)).isEmpty());
+        assertEquals(List.of(true, false), page.missing(0, held(Items.COD, 7, Items.SALMON, 7, Items.HEART_OF_THE_SEA, 1)));
+        assertEquals("8 salmon, 1 heart_of_the_sea",
+                text(page.pay(0, held(Items.COD, 7, Items.SALMON, 8, Items.HEART_OF_THE_SEA, 1)).orElseThrow()));
+        assertEquals(List.of(false, true), page.missing(0, held(Items.SALMON, 8)));
+    }
+
+    /** Glowing lists glowstone dust twice, and one dust only fills one of the slots. */
+    @Test
+    void slotsWithTheSameItemShareWhatThePlayerHas() {
+        ModifierLevelCost page = only(new ModifierRecipe(id("mypack:lantern"), List.of(
+                new ModifierRecipe.Reagent(Ingredient.of(Items.GLOWSTONE_DUST, Items.REDSTONE), 1), reagent(Items.GLOWSTONE_DUST, 1)),
+                1, 1, List.of(), true));
+
+        assertTrue(page.pay(0, held(Items.GLOWSTONE_DUST, 1)).isEmpty());
+        assertEquals(List.of(false, true), page.missing(0, held(Items.GLOWSTONE_DUST, 1)));
+        assertEquals("1 redstone, 1 glowstone_dust",
+                text(page.pay(0, held(Items.GLOWSTONE_DUST, 1, Items.REDSTONE, 1)).orElseThrow()));
+    }
+
+    private static ToIntFunction<ItemStack> held(Object... itemsAndCounts) {
+        Map<Object, Integer> counts = new HashMap<>();
+        for (int i = 0; i < itemsAndCounts.length; i += 2) {
+            counts.put(itemsAndCounts[i], (Integer) itemsAndCounts[i + 1]);
+        }
+        return stack -> counts.getOrDefault(stack.getItem(), 0);
     }
 
     private static ModifierLevelCost only(ModifierRecipe recipe) {

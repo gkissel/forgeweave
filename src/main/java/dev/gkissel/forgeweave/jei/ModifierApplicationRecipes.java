@@ -3,6 +3,8 @@ package dev.gkissel.forgeweave.jei;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
+import java.util.stream.IntStream;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.resources.ResourceLocation;
@@ -52,6 +54,20 @@ public final class ModifierApplicationRecipes {
      */
     public static List<ModifierLevelCost> pages(HolderLookup.Provider registries, List<ModifierRecipe> recipes) {
         return registries == null ? List.of() : ModifierLevelCost.ofAll(registries, recipes);
+    }
+
+    /**
+     * {@code columns}, cycled through row by row, without the rows that have something hidden in them. A
+     * viewer hides an item slot by slot, which would leave slots of different lengths that no longer show
+     * the same row: 50 redstone beside the 5 that go with a hidden redstone block. When nothing is left the
+     * rows all stay, as a viewer does with a slot whose items are all hidden.
+     */
+    static List<List<ItemStack>> visibleRows(List<List<ItemStack>> columns, Predicate<ItemStack> visible) {
+        int rows = columns.stream().mapToInt(List::size).min().orElse(0);
+        List<Integer> kept = IntStream.range(0, rows).boxed().filter(row -> columns.stream()
+                .map(column -> column.get(row)).allMatch(stack -> stack.isEmpty() || visible.test(stack))).toList();
+        return kept.isEmpty() || kept.size() == rows ? columns
+                : columns.stream().map(column -> kept.stream().map(column::get).toList()).toList();
     }
 
     /**

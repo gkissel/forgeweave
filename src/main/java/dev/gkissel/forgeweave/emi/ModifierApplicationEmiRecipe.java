@@ -1,6 +1,7 @@
 package dev.gkissel.forgeweave.emi;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.IntStream;
 
 import net.minecraft.client.Minecraft;
@@ -12,6 +13,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
 import dev.emi.emi.api.recipe.BasicEmiRecipe;
+import dev.emi.emi.api.recipe.EmiPlayerInventory;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.SlotWidget;
@@ -36,53 +38,43 @@ import dev.gkissel.forgeweave.modifier.ModifierLevelCost;
  * the order the fill handler places them.
  *
  * <p>An EMI ingredient has one amount for all its alternatives, and 50 redstone and 5 redstone blocks
- * need two. So the slots show one way to pay after another ({@link WaySlotWidget}), and the fill
- * handler works with {@link #paidWith}, this recipe with only one way in it.
+ * need two. EMI also checks a list of items for one of each, whatever its amount says. So the slots show
+ * one stack after another with its own count ({@link ReagentSlotWidget}), {@link ModifierLevelCost#pay}
+ * decides what the player can load, and the fill handler works with {@link #paidWith}, this recipe with
+ * only those stacks in it.
  */
 final class ModifierApplicationEmiRecipe extends BasicEmiRecipe {
     private static final int TEXT_LINE_HEIGHT = 9;
     private static final long CYCLE_MILLIS = 1000;
 
     private final ModifierLevelCost cost;
-    /** The slots of every way to pay. Empty when each slot has alternatives of its own. */
-    private final List<List<EmiIngredient>> ways;
 
     ModifierApplicationEmiRecipe(ResourceLocation id, ModifierLevelCost cost) {
+        this(id, cost, cost.slots().stream().limit(ModifierPanel.INPUT_SLOTS.length)
+                .map(stacks -> EmiArt.items(stacks.stream().filter(stack -> !stack.isEmpty()).toList())).toList());
+    }
+
+    private ModifierApplicationEmiRecipe(ResourceLocation id, ModifierLevelCost cost, List<EmiIngredient> inputs) {
         super(ForgeweaveEmiCategories.MODIFIER_APPLICATION, id, ModifierPanel.WIDTH, ModifierPanel.HEIGHT);
         this.cost = cost;
-        if (cost.together()) {
-            ways = IntStream.range(0, cost.ways()).mapToObj(way -> cost.way(way).stream()
-                    .<EmiIngredient>map(EmiStack::of).toList()).toList();
-            inputs = ways.size() == 1 ? ways.getFirst() : cost.slots().stream()
-                    .map(stacks -> EmiArt.items(stacks.stream().filter(stack -> !stack.isEmpty()).toList())).toList();
-        } else {
-            // Issue #781: an AND recipe needs every reagent visible at once, one slot each.
-            ways = List.of();
-            inputs = cost.slots().stream().limit(ModifierPanel.INPUT_SLOTS.length)
-                    .map(stacks -> stacks.isEmpty() ? EmiStack.EMPTY : EmiIngredient.of(stacks.stream()
-                            .map(stack -> EmiStack.of(stack.copyWithCount(1))).toList(), stacks.getFirst().getCount()))
-                    .toList();
-        }
+        this.inputs = inputs;
         outputs = List.of();
     }
 
-    private ModifierApplicationEmiRecipe(ModifierApplicationEmiRecipe whole, List<EmiIngredient> way) {
-        super(ForgeweaveEmiCategories.MODIFIER_APPLICATION, whole.id, ModifierPanel.WIDTH, ModifierPanel.HEIGHT);
-        cost = whole.cost;
-        ways = List.of();
-        inputs = way;
-        outputs = List.of();
+    /** This recipe with exactly the stacks to load, or empty when {@code inventory} cannot pay for it. */
+    Optional<ModifierApplicationEmiRecipe> paidWith(EmiPlayerInventory inventory) {
+        return cost.pay(shownWay(), stack -> held(inventory, stack)).map(stacks ->
+                new ModifierApplicationEmiRecipe(id, cost, stacks.stream().<EmiIngredient>map(EmiStack::of).toList()));
     }
 
-    /** This recipe once per way to pay that the station's slots can hold, the one on screen first. */
-    List<ModifierApplicationEmiRecipe> paidWith() {
-        if (ways.isEmpty()) {
-            return ModifierLevelCost.fits(cost.way(0)) ? List.of(this) : List.of();
-        }
-        int first = shownWay();
-        return IntStream.range(0, ways.size()).map(i -> (first + i) % ways.size())
-                .filter(way -> ModifierLevelCost.fits(cost.way(way)))
-                .mapToObj(way -> new ModifierApplicationEmiRecipe(this, ways.get(way))).toList();
+    /** Whether each slot is short of something, for the stacks on screen. */
+    List<Boolean> missingFrom(EmiPlayerInventory inventory) {
+        return cost.missing(shownWay(), stack -> held(inventory, stack));
+    }
+
+    private static int held(EmiPlayerInventory inventory, ItemStack stack) {
+        EmiStack held = stack.isEmpty() ? null : inventory.inventory.get(EmiStack.of(stack));
+        return held == null ? 0 : (int) Math.min(Integer.MAX_VALUE, held.getAmount());
     }
 
     private int shownWay() {
@@ -96,7 +88,7 @@ final class ModifierApplicationEmiRecipe extends BasicEmiRecipe {
         ModifierPreview preview = ModifierPreview.of(cost, minecraft.level == null ? null : minecraft.level.registryAccess());
         widgets.add(new ToolSlotWidget(preview.before(), ModifierPanel.TOOL_X, ModifierPanel.TOOL_Y)).drawBack(false);
         for (int i = 0; i < inputs.size(); i++) {
-            widgets.add(new WaySlotWidget(i)).drawBack(false);
+            widgets.add(new ReagentSlotWidget(i)).drawBack(false);
         }
         widgets.add(new ToolSlotWidget(preview.after(), ModifierPanel.RESULT_X, ModifierPanel.RESULT_Y)).drawBack(false);
 
@@ -140,21 +132,24 @@ final class ModifierApplicationEmiRecipe extends BasicEmiRecipe {
         }
     }
 
-    /**
-     * Reagent slot {@code slot}, showing what the way on screen puts there with that way's own count. It
-     * hands back the very ingredients {@link #paidWith} has, since EMI marks missing ones by identity.
-     */
-    private final class WaySlotWidget extends SlotWidget {
+    /** Reagent slot {@code slot}, showing one of its stacks after another, in step with the other slots. */
+    final class ReagentSlotWidget extends SlotWidget {
         private final int slot;
+        private final List<EmiStack> stacks;
 
-        WaySlotWidget(int slot) {
+        ReagentSlotWidget(int slot) {
             super(inputs.get(slot), ModifierPanel.INPUT_SLOTS[slot][0] - 1, ModifierPanel.INPUT_SLOTS[slot][1] - 1);
             this.slot = slot;
+            stacks = IntStream.range(0, cost.ways()).mapToObj(way -> EmiStack.of(cost.way(way).get(slot))).toList();
+        }
+
+        int slot() {
+            return slot;
         }
 
         @Override
         public EmiIngredient getStack() {
-            return ways.isEmpty() ? stack : ways.get(shownWay()).get(slot);
+            return stacks.isEmpty() ? stack : stacks.get(shownWay());
         }
 
         @Override

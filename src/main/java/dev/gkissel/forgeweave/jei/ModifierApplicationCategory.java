@@ -21,6 +21,7 @@ import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
+import mezz.jei.api.runtime.IJeiRuntime;
 
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
@@ -105,13 +106,27 @@ final class ModifierApplicationCategory implements IRecipeCategory<ModifierLevel
     public void setRecipe(IRecipeLayoutBuilder builder, ModifierLevelCost cost, IFocusGroup focuses) {
         Minecraft minecraft = Minecraft.getInstance();
         ModifierPreview preview = ModifierPreview.of(cost, minecraft.level == null ? null : minecraft.level.registryAccess());
+        // What changes together is hidden together (ModifierApplicationRecipes#visibleRows).
+        List<List<ItemStack>> slots = new ArrayList<>(cost.together()
+                ? ModifierApplicationRecipes.visibleRows(cost.slots(), ModifierApplicationCategory::isVisible) : cost.slots());
+        List<List<ItemStack>> tools;
+        boolean kits = preview.followsFirstSlot(cost);
+        if (kits) {
+            tools = ModifierApplicationRecipes.visibleRows(
+                    List.of(slots.getFirst(), preview.before(), preview.after()), ModifierApplicationCategory::isVisible);
+            slots.set(0, tools.getFirst());
+            tools = tools.subList(1, 3);
+        } else {
+            tools = ModifierApplicationRecipes.visibleRows(
+                    List.of(preview.before(), preview.after()), ModifierApplicationCategory::isVisible);
+        }
         IRecipeSlotBuilder tool = builder.addSlot(RecipeIngredientRole.RENDER_ONLY, ModifierPanel.TOOL_X, ModifierPanel.TOOL_Y)
-                .addItemStacks(preview.before());
+                .addItemStacks(tools.getFirst());
         // Issue #781: an AND recipe shows every reagent at once, one slot each. Otherwise the slots are
         // one way to pay for the level, and they change together (issue #259: 50 redstone, then 5 redstone
         // blocks and 5 redstone), with a slot left empty where a way needs fewer of them.
         List<IRecipeSlotBuilder> inputs = new ArrayList<>();
-        for (List<ItemStack> stacks : cost.slots().subList(0, Math.min(cost.slots().size(), MAX_REAGENT_SLOTS))) {
+        for (List<ItemStack> stacks : slots.subList(0, Math.min(slots.size(), MAX_REAGENT_SLOTS))) {
             int[] position = ModifierPanel.INPUT_SLOTS[inputs.size()];
             List<ItemStack> alternatives = new ArrayList<>(stacks);
             alternatives.replaceAll(stack -> stack.isEmpty() ? null : stack); // JEI's own blank
@@ -128,13 +143,20 @@ final class ModifierApplicationCategory implements IRecipeCategory<ModifierLevel
         // Upstream's own second tool slot: the same tool, now carrying the modifier. RENDER_ONLY like the
         // input side, so an item lookup never claims modifier application is how a tool is made (#794).
         IRecipeSlotBuilder result = builder.addSlot(RecipeIngredientRole.RENDER_ONLY, ModifierPanel.RESULT_X, ModifierPanel.RESULT_Y)
-                .addItemStacks(preview.after());
+                .addItemStacks(tools.getLast());
         // The two change together, so they always show one tool.
-        if (preview.followsFirstSlot(cost)) {
+        if (kits) {
             builder.createFocusLink(inputs.getFirst(), tool, result);
         } else {
             builder.createFocusLink(tool, result);
         }
+    }
+
+    /** Whether JEI shows {@code stack}. While JEI starts and only indexes the pages, everything counts as shown. */
+    private static boolean isVisible(ItemStack stack) {
+        IJeiRuntime runtime = ForgeweaveJeiPlugin.runtime();
+        return runtime == null
+                || runtime.getJeiHelpers().getIngredientVisibility().isIngredientVisible(VanillaTypes.ITEM_STACK, stack);
     }
 
     @Override

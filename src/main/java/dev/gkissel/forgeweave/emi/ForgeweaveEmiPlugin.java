@@ -111,8 +111,10 @@ public final class ForgeweaveEmiPlugin implements EmiPlugin {
     static void register(EmiRegistry registry, RecipeViewerContent content, boolean jeiBridged) {
         ForgeweaveEmiCategories.ALL.forEach(registry::addCategory);
         registerWorkstations(registry, jeiBridged);
-        registerRecipes(registry, content);
+        // Before the recipes: EMI folds a list of equal items into one while a recipe is built, and until
+        // these are in, sharpening kits of every material are equal.
         registerComparisons(registry);
+        registerRecipes(registry, content);
         registerScreens(registry);
         registerFillHandlers(registry);
         if (!jeiBridged) {

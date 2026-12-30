@@ -63,5 +63,5 @@ public final class ModifierPanel {
     public static final int COST_CENTER_X = 95;
     public static final int COST_Y = 58;
     public static final int COST_LINE_HEIGHT = 9;
-    public static final int COST_WIDTH = 62;
+    public static final int COST_WIDTH = 64;
 }

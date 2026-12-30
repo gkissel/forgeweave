@@ -2,10 +2,15 @@ package dev.gkissel.forgeweave.modifier;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Optional;
+import java.util.function.ToIntFunction;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
@@ -17,7 +22,7 @@ import net.minecraft.world.item.ItemStack;
  * {@link ModifierCost}, which the tool planner and the station's own checks use too.
  *
  * <p>A recipe gets one of these per run of levels that cost the same: haste is one ("per level"), and
- * a recipe whose levels cost 60, 120 and 180 units is three.
+ * a recipe whose cap cuts its last level short is two.
  *
  * @param firstLevel the first level this buys, or 0 when the recipe has no levels to buy
  * @param lastLevel the last level that costs the same
@@ -100,26 +105,16 @@ public record ModifierLevelCost(ModifierRecipe recipe, int firstLevel, int lastL
     }
 
     /**
-     * How many levels {@code recipe} goes up to. {@code cost_per_level} decides where it is set, except
-     * for luck, whose levels are 60 units each on the tool ({@link ModifierApplication#grantLevel}).
+     * How many levels {@code recipe} goes up to, as the tool and the planner count them. A {@code
+     * cost_per_level} only moves the enchantments a level grants ({@link ModifierRecipe#levelsReached}).
      */
     private static int levels(ModifierRecipe recipe) {
-        return ownSchedule(recipe) ? recipe.levelsReached(recipe.maxLevel())
-                : ForgeweaveModifiers.displayLevel(recipe.modifier(), recipe.maxLevel());
+        return ForgeweaveModifiers.displayLevel(recipe.modifier(), recipe.maxLevel());
     }
 
     /** The units a tool has when {@code level} is full. */
     private static int unitsAt(ModifierRecipe recipe, int level) {
-        if (level == 0) {
-            return 0;
-        }
-        int units = ownSchedule(recipe) ? recipe.costPerLevel().stream().limit(level).mapToInt(Integer::intValue).sum()
-                : new PlannedModifier(recipe.modifier(), level).units();
-        return Math.min(units, recipe.maxLevel());
-    }
-
-    private static boolean ownSchedule(ModifierRecipe recipe) {
-        return !recipe.costPerLevel().isEmpty() && ForgeweaveModifiers.get(recipe.modifier()) != ForgeweaveModifiers.LUCK;
+        return level == 0 ? 0 : Math.min(new PlannedModifier(recipe.modifier(), level).units(), recipe.maxLevel());
     }
 
     /** One column per slot, one row per reagent item that can pay for {@code units}. */
@@ -200,6 +195,63 @@ public record ModifierLevelCost(ModifierRecipe recipe, int firstLevel, int lastL
     public static boolean fits(List<ItemStack> stacks) {
         return stacks.size() <= STATION_SLOTS
                 && stacks.stream().allMatch(stack -> stack.getCount() <= stack.getMaxStackSize());
+    }
+
+    /**
+     * What to load to buy the level with what the player has, one stack per slot, or empty when there is
+     * not enough. Of several ways to pay it takes the one on screen if it can.
+     *
+     * @param shown the alternative on screen
+     * @param held how many of a stack's item the player has
+     */
+    public Optional<List<ItemStack>> pay(int shown, ToIntFunction<ItemStack> held) {
+        if (together) {
+            return IntStream.range(0, ways()).mapToObj(i -> way((shown + i) % ways()))
+                    .filter(stacks -> fits(stacks) && !missing(stacks, held).contains(true)).findFirst();
+        }
+        ItemStack[] chosen = new ItemStack[slots.size()];
+        List<Integer> order = IntStream.range(0, slots.size()).boxed()
+                .sorted(Comparator.comparingLong(slot -> affordable(slot, held).count())).toList();
+        return choose(order, 0, chosen, held) ? Optional.of(List.of(chosen)) : Optional.empty();
+    }
+
+    /** Fills the slots with the fewest candidates first, going back when two slots want the same items. */
+    private boolean choose(List<Integer> order, int next, ItemStack[] chosen, ToIntFunction<ItemStack> held) {
+        if (next == order.size()) {
+            return true;
+        }
+        for (ItemStack stack : affordable(order.get(next), held).toList()) {
+            int taken = order.subList(0, next).stream().map(slot -> chosen[slot])
+                    .filter(other -> ItemStack.isSameItemSameComponents(other, stack)).mapToInt(ItemStack::getCount).sum();
+            chosen[order.get(next)] = stack;
+            if (taken + stack.getCount() <= held.applyAsInt(stack) && choose(order, next + 1, chosen, held)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private Stream<ItemStack> affordable(int slot, ToIntFunction<ItemStack> held) {
+        return slots.get(slot).stream().filter(stack -> stack.getCount() <= stack.getMaxStackSize()
+                && stack.getCount() <= held.applyAsInt(stack));
+    }
+
+    /** Which slots the player cannot fill, for a viewer to mark: those of the alternative on screen. */
+    public List<Boolean> missing(int shown, ToIntFunction<ItemStack> held) {
+        if (together) {
+            return missing(way(shown), held);
+        }
+        List<ItemStack> best = IntStream.range(0, slots.size())
+                .mapToObj(slot -> affordable(slot, held).findFirst().orElse(way(shown).get(slot))).toList();
+        return pay(shown, held).isPresent() ? Collections.nCopies(slots.size(), false) : missing(best, held);
+    }
+
+    /** Two slots with the same item share what the player has of it. */
+    private static List<Boolean> missing(List<ItemStack> stacks, ToIntFunction<ItemStack> held) {
+        return IntStream.range(0, stacks.size()).mapToObj(slot -> !stacks.get(slot).isEmpty()
+                && stacks.subList(0, slot + 1).stream()
+                        .filter(other -> ItemStack.isSameItemSameComponents(other, stacks.get(slot)))
+                        .mapToInt(ItemStack::getCount).sum() > held.applyAsInt(stacks.get(slot))).toList();
     }
 
     /**

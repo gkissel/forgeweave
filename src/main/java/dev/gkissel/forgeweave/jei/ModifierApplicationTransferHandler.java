@@ -10,9 +10,13 @@ import java.util.stream.Stream;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
 
 import mezz.jei.api.gui.ingredient.IRecipeSlotView;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
@@ -46,9 +50,15 @@ import dev.gkissel.forgeweave.modifier.ModifierLevelCost;
  */
 final class ModifierApplicationTransferHandler implements IRecipeTransferInfo<ToolStationMenu, ModifierLevelCost>,
         IRecipeTransferHandler<ToolStationMenu, ModifierLevelCost> {
+    /** The packet JEI moves amounts with. A server with an older JEI does not know it, and would move one of each. */
+    private static final ResourceLocation COUNTED_TRANSFER =
+            ResourceLocation.fromNamespaceAndPath("jei", "recipe_transfer_counted");
+
+    private final IRecipeTransferHandlerHelper helper;
     private final IRecipeTransferHandler<ToolStationMenu, ModifierLevelCost> delegate;
 
     ModifierApplicationTransferHandler(IRecipeTransferHandlerHelper helper) {
+        this.helper = helper;
         this.delegate = helper.createUnregisteredRecipeTransferHandler(this);
     }
 
@@ -94,6 +104,11 @@ final class ModifierApplicationTransferHandler implements IRecipeTransferInfo<To
             IRecipeSlotsView recipeSlotsView, Player player, boolean maxTransfer, boolean doTransfer) {
         IRecipeSlotsView wanted = cost.together()
                 ? payable(container, cost, recipeSlotsView, player) : recipeSlotsView;
+        if (needsAmounts(wanted) && !serverMovesAmounts()) {
+            IRecipeTransferError problem = delegate.transferRecipe(container, cost, wanted, player, maxTransfer, false);
+            return problem != null ? problem : helper.createUserErrorWithTooltip(
+                    Component.translatable("jei.category.forgeweave.modifier_application.no_counts"));
+        }
         if (doTransfer) {
             selectRepairTab(container);
         }
@@ -104,8 +119,9 @@ final class ModifierApplicationTransferHandler implements IRecipeTransferInfo<To
     private IRecipeSlotsView payable(ToolStationMenu container, ModifierLevelCost cost, IRecipeSlotsView view,
             Player player) {
         List<IRecipeSlotView> inputs = view.getSlotViews(RecipeIngredientRole.INPUT);
-        List<Integer> ways = IntStream.range(0, cost.ways())
-                .filter(way -> ModifierLevelCost.fits(cost.way(way))).boxed()
+        // Off the slots, not off the cost: the page leaves out a way that has a hidden item in it.
+        List<Integer> ways = IntStream.range(0, inputs.getFirst().getAllIngredientsList().size())
+                .filter(way -> ModifierLevelCost.fits(stacks(only(inputs, way)))).boxed()
                 .sorted(Comparator.comparing(way -> !shows(inputs, way))).toList();
         for (int way : ways) {
             IRecipeSlotsView only = only(inputs, way);
@@ -114,6 +130,19 @@ final class ModifierApplicationTransferHandler implements IRecipeTransferInfo<To
             }
         }
         return ways.isEmpty() ? view : only(inputs, ways.getFirst());
+    }
+
+    private static List<ItemStack> stacks(IRecipeSlotsView view) {
+        return view.getSlotViews(RecipeIngredientRole.INPUT).stream().flatMap(IRecipeSlotView::getItemStacks).toList();
+    }
+
+    private static boolean needsAmounts(IRecipeSlotsView view) {
+        return stacks(view).stream().anyMatch(stack -> stack.getCount() > 1);
+    }
+
+    private static boolean serverMovesAmounts() {
+        ClientPacketListener connection = Minecraft.getInstance().getConnection();
+        return connection != null && connection.hasChannel(COUNTED_TRANSFER);
     }
 
     private static boolean shows(List<IRecipeSlotView> inputs, int way) {
