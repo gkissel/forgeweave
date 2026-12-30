@@ -336,7 +336,9 @@ public class ThrownToolEntity extends ThrownTrident {
         }
         dropTried = true;
         IndestructibleItemEntity item =
-                new IndestructibleItemEntity(level(), place.x, place.y, place.z, getPickupItem());
+                new IndestructibleItemEntity(ForgeweaveEntities.INDESTRUCTIBLE_ITEM.get(), level());
+        item.setPos(place);
+        item.setItem(getPickupItem());
         item.setNoGravity(floats);
         item.setDefaultPickUpDelay();
         level().getChunkAt(item.blockPosition());
