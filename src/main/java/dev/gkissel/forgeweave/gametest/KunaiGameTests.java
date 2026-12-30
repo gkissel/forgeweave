@@ -1,11 +1,13 @@
 package dev.gkissel.forgeweave.gametest;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
 import io.netty.buffer.Unpooled;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
@@ -261,6 +263,90 @@ public class KunaiGameTests {
         thrown.playerTouch(player);
         helper.assertTrue(!ToolItem.isBroken(held) && AmmoToolItem.currentAmmo(held) == 1,
                 "it must hold 1 throw again, got " + AmmoToolItem.currentAmmo(held));
+        helper.succeed();
+    }
+
+    /**
+     * What is in the air is what the tool paid: thrown until it is empty and picked up again, a kunai has the
+     * points it had, from any worn state, with Reinforced and with traits that change the price.
+     */
+    @GameTest(template = "empty")
+    public static void aThrownKunaiCarriesWhatTheToolPaid(GameTestHelper helper) {
+        ServerPlayer player = holder(helper);
+        ItemStack held = player.getMainHandItem();
+        for (List<ResourceLocation> traits : List.of(List.<ResourceLocation>of(), List.of(id("dense")), List.of(id("duritos")))) {
+            for (int level = 0; level <= 4; level += 2) {
+                for (int points = THROW; points < 3 * THROW; points++) {
+                    held.set(ForgeweaveDataComponents.TRAITS.get(), traits);
+                    held.set(ForgeweaveDataComponents.MODIFIERS.get(),
+                            level == 0 ? List.of() : List.of(new ModifierEntry(id("reinforced"), level)));
+                    held.remove(ForgeweaveDataComponents.BROKEN.get());
+                    held.setDamageValue(held.getMaxDamage() - points);
+                    String what = points + " points, reinforced " + level + ", " + traits;
+                    List<KunaiEntity> thrown = new ArrayList<>();
+                    while (AmmoToolItem.currentAmmo(held) > 0) {
+                        int before = AmmoToolItem.points(held);
+                        KunaiEntity one = throwIt(helper, player, InteractionHand.MAIN_HAND);
+                        helper.assertValueEqual(AmmoToolItem.points(one.ammo()), before - AmmoToolItem.points(held),
+                                "points one carries, from " + what);
+                        thrown.add(one);
+                    }
+                    helper.assertTrue(ToolItem.isBroken(held), "without a full throw it must be empty, from " + what);
+                    thrown.forEach(one -> land(one).playerTouch(player));
+                    helper.assertValueEqual(AmmoToolItem.points(held), points, "points after picking them up, from " + what);
+                    thrown.forEach(KunaiEntity::discard);
+                }
+            }
+        }
+        helper.succeed();
+    }
+
+    /** One repaired by less than a throw has nothing to aim, in either hand, nor has a shuriken. */
+    @GameTest(template = "empty")
+    public static void aThrowNeedsAFullShare(GameTestHelper helper) {
+        ServerPlayer player = holder(helper);
+        ItemStack held = player.getMainHandItem();
+        for (int points = 1; points < THROW; points++) {
+            held.setDamageValue(held.getMaxDamage() - points);
+            for (InteractionHand hand : InteractionHand.values()) {
+                player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                player.setItemInHand(hand, held);
+                helper.assertFalse(held.use(helper.getLevel(), player, hand).getResult().consumesAction() || player.isUsingItem(),
+                        "it must not aim with " + points + " points");
+                expectNoThrow(helper, held, points + " points", () -> ForgeweaveInnates.KUNAI_THROW.onRelease(held,
+                        helper.getLevel(), player, ForgeweaveInnates.KUNAI_THROW.windUpTicks()));
+                player.setItemInHand(hand, ItemStack.EMPTY);
+            }
+        }
+        ItemStack shuriken = ToolAssembly.assembleAtForge(helper, player, STATION,
+                ToolAssembly.entryFor(ForgeweaveItems.TOOL_SHURIKEN.get()), List.of("iron", "iron", "iron", "iron"));
+        shuriken.setDamageValue(shuriken.getMaxDamage() - THROW + 1);
+        player.setItemInHand(InteractionHand.MAIN_HAND, shuriken);
+        helper.assertFalse(shuriken.use(helper.getLevel(), player, InteractionHand.MAIN_HAND).getResult().consumesAction(),
+                "a shuriken must not fly either");
+        helper.assertValueEqual(AmmoToolItem.points(shuriken), THROW - 1, "points in the shuriken");
+        helper.succeed();
+    }
+
+    /** Between two kunai of the same materials, one of them larger, the points only change places. */
+    @GameTest(template = "empty")
+    public static void twoKunaiShareWhatWasThrown(GameTestHelper helper) {
+        ServerPlayer player = holder(helper);
+        ItemStack small = player.getMainHandItem();
+        ItemStack large = kunai(helper, player, "iron", "iron");
+        large.set(DataComponents.MAX_DAMAGE, 1000);
+        small.setDamageValue(60);
+        large.setDamageValue(700);
+        player.setItemInHand(InteractionHand.OFF_HAND, large);
+        int points = AmmoToolItem.points(small) + AmmoToolItem.points(large);
+        List<KunaiEntity> thrown = new ArrayList<>();
+        for (int i = 0; i < 4; i++) {
+            thrown.add(throwIt(helper, player, InteractionHand.MAIN_HAND));
+            thrown.add(throwIt(helper, player, InteractionHand.OFF_HAND));
+        }
+        thrown.forEach(one -> land(one).playerTouch(player));
+        helper.assertTrue(thrown.stream().allMatch(KunaiEntity::isRemoved), "all of them must be picked up");
+        helper.assertValueEqual(AmmoToolItem.points(small) + AmmoToolItem.points(large), points, "points in both");
         helper.succeed();
     }
 

@@ -23,7 +23,7 @@ public class FranciscaEntity extends ThrownAmmoEntity {
 
     private static final String SPENT = "forgeweave:spent";
     private static final double GRAVITY = 0.08;
-    /** Vanilla counts a minute on the ground, and this makes it count every fifth tick. */
+    /** Vanilla counts a minute on the ground, and this makes it count every fifth tick for one that can be picked up. */
     private static final int DESPAWN_SLOWDOWN = 5;
     /** A full turn in half a second. */
     private static final float DEGREES_PER_TICK = 36.0F;
@@ -56,6 +56,7 @@ public class FranciscaEntity extends ThrownAmmoEntity {
     @Override
     public void onHitEntity(EntityHitResult result) {
         spent = true;
+        settleBaseDamage(); // Shieldbreaker reads it
         if (level() instanceof ServerLevel level) {
             Entity target = result.getEntity();
             Entity owner = getOwner();
@@ -84,7 +85,7 @@ public class FranciscaEntity extends ThrownAmmoEntity {
 
     @Override
     public void tickDespawn() {
-        if (++groundTicks % DESPAWN_SLOWDOWN == 0) {
+        if (pickup != Pickup.ALLOWED || ++groundTicks % DESPAWN_SLOWDOWN == 0) {
             super.tickDespawn();
         }
     }

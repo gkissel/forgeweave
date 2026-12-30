@@ -20,7 +20,7 @@ import dev.gkissel.forgeweave.tool.ToolConstants;
  *
  * <h2>The throw ({@code Shuriken#onItemRightClick})</h2>
  *
- * <p>Refused while Broken; 4-tick item cooldown; speed {@code 2.1}, inaccuracy {@code 0} (its
+ * <p>Refused without a full shot left; 4-tick item cooldown; speed {@code 2.1}, inaccuracy {@code 0} (its
  * {@code buildTagData} pins accuracy to perfect); the entity carries a one-ammo snapshot of the tool
  * ({@code ProjectileCore#getProjectileStack}) which is also the weapon whose traits and modifiers the
  * combat seams resolve at impact. Pickup follows the same rule the bows ship: creative throws are
@@ -42,7 +42,7 @@ public class ShurikenItem extends AmmoToolItem {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (isBroken(stack)) {
+        if (currentAmmo(stack) <= 0) {
             return InteractionResultHolder.fail(stack);
         }
         player.getCooldowns().addCooldown(this, THROW_COOLDOWN_TICKS);
