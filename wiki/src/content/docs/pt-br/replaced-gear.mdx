@@ -1,0 +1,79 @@
+---
+title: Packs sem equipamento vanilla
+description: Como um modpack faz as ferramentas, armas e armaduras vanilla pararem de funcionar, para que os jogadores façam as suas com o Forgeweave.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+`disableReplacedGear` faz o equipamento vanilla que o Forgeweave substitui parar de funcionar para os jogadores. Vem desligado. Ligue em `config/forgeweave/content-server.toml` ou na tela de configuração:
+
+```toml
+[content]
+disableReplacedGear = true
+```
+
+Vale assim que o arquivo é salvo, para todos no servidor. Precisa de uma versão do Forgeweave mais nova que a 1.3.4.
+
+## O que para de funcionar
+
+| Item | O que o jogador tem |
+|---|---|
+| Picareta, machado, pá, enxada | A velocidade e os itens de uma mão vazia. Não descasca, não raspa, não faz caminho e não ara |
+| Espada, maça | O dano e a velocidade de uma mão vazia, sem golpe em área e sem golpe de queda |
+| Arco, besta | Não puxam nem atiram, nem a besta que já está carregada |
+| Escudo | Não levanta |
+| Armadura | Não dá para vestir. O item vestido volta para o inventário ou, com ele cheio, cai aos pés do jogador |
+
+Os encantamentos desses itens também não fazem nada, e os itens não gastam. Uma linha vermelha na descrição avisa que o item não funciona e onde fazer outro.
+
+Continuam como são: tridente, élitros, casco de tartaruga, tesoura, isqueiro, vara de pesca, pincel, balde e armadura de cavalo e de lobo.
+
+Os mobs usam o equipamento deles como sempre. As máquinas de outros mods que agem como um jogador, como o Deployer do Create, também. Use `replacedGearFakePlayers = true` para incluir essas máquinas.
+
+Se você desligar um grupo de conteúdo do Forgeweave, o equipamento vanilla dele volta a funcionar. Com `armor = false`, ou com a predefinição `classic`, os jogadores podem vestir a armadura vanilla.
+
+## Quais itens contam
+
+A tag de item `forgeweave:replaced_gear` decide. Ela é feita de quatro tags, uma para cada grupo da configuração:
+
+| Tag | Itens vanilla | Desliga com |
+|---|---|---|
+| `forgeweave:replaced_gear/harvest_tools` | picaretas, machados, pás, enxadas | `harvestTools` |
+| `forgeweave:replaced_gear/melee_weapons` | espadas, maça, escudo | `meleeWeapons` |
+| `forgeweave:replaced_gear/ranged_weapons` | arco, besta | `rangedWeapons` |
+| `forgeweave:replaced_gear/armor` | armadura de couro, malha, ferro, ouro, diamante e netherita | `armor` |
+
+Coloque e tire itens nessas quatro, com um datapack ou um script. Um item que você põe só em `forgeweave:replaced_gear` para de funcionar com qualquer grupo ligado ou desligado.
+
+## Receitas e loot
+
+A opção muda o que os itens fazem e mais nada. Eles ainda podem ser fabricados, trocados com aldeões, achados em baús e largados por mobs. O que fazer com isso é decisão do pack.
+
+Este script de KubeJS tira as receitas. Nós o testamos com o KubeJS 2101.7.2 no Minecraft 1.21.1.
+
+```js
+// kubejs/server_scripts/replaced_gear.js
+ServerEvents.tags('item', event => {
+  // Ferramentas de outro mod podem seguir a mesma regra.
+  event.add('forgeweave:replaced_gear/harvest_tools', 'draconicevolution:wyvern_pickaxe')
+  // Os jogadores podem ficar com um tipo.
+  event.remove('forgeweave:replaced_gear/melee_weapons', 'minecraft:mace')
+})
+
+ServerEvents.recipes(event => {
+  // Ninguém precisa fabricar o que não funciona.
+  event.remove({ output: '#forgeweave:replaced_gear' })
+  // O ejetor usa o nosso arco no lugar do vanilla.
+  event.replaceInput({ output: 'minecraft:dispenser' }, 'minecraft:bow', 'forgeweave:shortbow')
+})
+```
+
+Confira também:
+
+- Receitas de outros mods que pedem uma ferramenta ou um item de armadura vanilla.
+- O loot dos baús e as trocas dos aldeões. A função de loot `forgeweave:assemble_tool` põe uma ferramenta pronta do Forgeweave em uma tabela de loot.
+- A primeira picareta de metal. Um molde de ouro precisa de ouro, e o minério de ouro precisa de uma picareta de ferro. Deixe `enableClayCasts` ligado, para que os jogadores moldem a primeira cabeça de ferro em um molde de argila.
+
+<Aside type="note" title="Com outros mods">
+O Better Combat ainda faz o golpe dele com uma espada vanilla e pode alcançar vários mobs, com o dano de uma mão em cada um. Os afixos do Apotheosis que agem quando um bloco quebra ou um mob larga itens ainda podem agir a partir de um item vanilla, e o encantamento Reaper do Draconic Evolution também. Em um pack assim, não deixe que eles apareçam no equipamento vanilla.
+</Aside>

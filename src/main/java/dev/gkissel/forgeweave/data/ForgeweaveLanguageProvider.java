@@ -169,6 +169,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("forgeweave.configuration.clearGlassPanes", "Clear Glass Panes");
         add("forgeweave.configuration.decorativeSearedBlocks", "Decorative Seared Blocks");
         add("forgeweave.configuration.searedLooks", "Seared Block Looks");
+        add("forgeweave.configuration.disableReplacedGear", "Disable Replaced Vanilla Gear");
+        add("forgeweave.configuration.replacedGearFakePlayers", "Disable It in Machines Too");
         add("forgeweave.configuration.modernMaterials", "Modern Materials");
         add("forgeweave.configuration.trackBMaterials", "Track B Materials");
         add("forgeweave.configuration.draconicFusion", "Draconic Evolution Fusion Upgrades");
@@ -1598,6 +1600,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("tooltip.forgeweave.disables_shields", "Disables a raised shield."); // ToolItem#DISABLES_SHIELDS
         add("tooltip.forgeweave.two_handed", "Two-handed: the offhand can't be used."); // ToolItem#TWO_HANDED
         add("tooltip.forgeweave.innate.sunder.name", "Sunder");
+        // Red, under the name of vanilla gear that disableReplacedGear switches off.
+        add("tooltip.forgeweave.replaced_gear", "Doesn't work here. Make one at the Tool Station.");
+        add("tooltip.forgeweave.replaced_gear.tool_forge", "Doesn't work here. Make one at the Tool Forge.");
         add("tooltip.forgeweave.innate.sunder.description",
                 "Deals 20% more damage to a blocking target.");
         // The two M3 station weapons' innates (issue #159), same key family.
