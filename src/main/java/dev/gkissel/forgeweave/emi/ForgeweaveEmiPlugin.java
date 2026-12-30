@@ -8,8 +8,11 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
+import javax.annotation.Nullable;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
@@ -43,6 +46,7 @@ import dev.gkissel.forgeweave.client.SmelteryScreen.TankHover;
 import dev.gkissel.forgeweave.client.StationExtraAreas;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.item.PartItem;
+import dev.gkissel.forgeweave.jei.ModifierApplicationRecipes;
 import dev.gkissel.forgeweave.jei.PartCraftingRecipe;
 import dev.gkissel.forgeweave.jei.RecipeViewerContent;
 import dev.gkissel.forgeweave.jei.SubtypeKeys;
@@ -252,14 +256,21 @@ public final class ForgeweaveEmiPlugin implements EmiPlugin {
                 (id, page) -> new CasterEmiRecipe(ForgeweaveEmiCategories.SEARED_CASTER, id, page));
         add(registry, ForgeweaveEmiCategories.ALLOY_CASTER, content.alloyCaster(),
                 (id, page) -> new CasterEmiRecipe(ForgeweaveEmiCategories.ALLOY_CASTER, id, page));
-        add(registry, ForgeweaveEmiCategories.MODIFIER_APPLICATION, content.modifierApplication(),
-                ModifierApplicationEmiRecipe::new);
+        add(registry, ForgeweaveEmiCategories.MODIFIER_APPLICATION, ModifierApplicationRecipes.pages(
+                sessionRegistries(), content.modifierApplication()), ModifierApplicationEmiRecipe::new);
         add(registry, ForgeweaveEmiCategories.EMBOSSING, content.embossing(), EmbossingEmiRecipe::new);
         add(registry, ForgeweaveEmiCategories.SMELTERY_FUEL, content.smelteryFuel(), SmelteryFuelEmiRecipe::new);
         add(registry, ForgeweaveEmiCategories.CORE_TRANSFORM, content.coreTransform(), CoreTransformEmiRecipe::new);
         add(registry, ForgeweaveEmiCategories.ENTITY_MELTING, content.entityMelting(), EntityMeltingEmiRecipe::new);
         add(registry, ForgeweaveEmiCategories.DRYING, RecipeViewerContent.drying(registry.getRecipeManager()),
                 DryingEmiRecipe::new);
+    }
+
+    /** The joined world's registries, or {@code null} outside one. The unit tests have no client at all. */
+    @Nullable
+    private static HolderLookup.Provider sessionRegistries() {
+        Minecraft minecraft = Minecraft.getInstance();
+        return minecraft == null || minecraft.level == null ? null : minecraft.level.registryAccess();
     }
 
     private static <T> void add(EmiRegistry registry, EmiRecipeCategory category, List<T> rows,

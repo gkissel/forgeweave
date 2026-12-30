@@ -58,4 +58,10 @@ public final class ModifierPanel {
     /** Widest a string centred on {@link #LEVEL_CENTER_X} can be without leaving the panel. */
     public static final int LEVEL_WIDTH = 2 * (WIDTH - LEVEL_CENTER_X) - 4;
     public static final int TEXT_COLOR = 0x404040;
+
+    /** What the amounts are for ("per level"), under the arrow and the result slot: up to two lines. */
+    public static final int COST_CENTER_X = 95;
+    public static final int COST_Y = 58;
+    public static final int COST_LINE_HEIGHT = 9;
+    public static final int COST_WIDTH = 62;
 }

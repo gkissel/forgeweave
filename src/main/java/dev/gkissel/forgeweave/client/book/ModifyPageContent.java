@@ -15,7 +15,6 @@ import dev.gkissel.forgeweave.item.PartItem;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
 import dev.gkissel.forgeweave.api.modifier.Modifier;
 import dev.gkissel.forgeweave.modifier.ModifierApplication;
-import dev.gkissel.forgeweave.modifier.ModifierRecipe;
 import dev.gkissel.forgeweave.tool.ToolConstants;
 
 /**
@@ -59,11 +58,8 @@ public final class ModifyPageContent {
     public static final int[] TOOL_SLOT_Y = {22, -4, -25, -4, 22};
 
     /**
-     * {@code ContentModifier#build}'s slot offsets inside the slot plate, index = slot number. Every
-     * legacy OR recipe ({@code ModifierRecipe#requireAllReagents} false) still only ever draws index
-     * 0 -- its {@code reagents} list is <em>alternatives</em> that cycle in that one slot. Issue #781:
-     * an AND recipe needs one slot per declared reagent instead ({@link ModifierRecipe#reagentSlotCount}),
-     * up to the five upstream ever lays out.
+     * {@code ContentModifier#build}'s slot offsets inside the slot plate, index = slot number, up to the
+     * five upstream ever lays out. {@code modifier.ModifierLevelCost} decides how many a modifier needs.
      */
     public static final int[] MODIFIER_SLOT_X = {3, 21, 39, 12, 30};
     public static final int[] MODIFIER_SLOT_Y = {3, 3, 3, 22, 22};

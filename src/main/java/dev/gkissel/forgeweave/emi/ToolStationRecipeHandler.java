@@ -2,14 +2,20 @@ package dev.gkissel.forgeweave.emi;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
 
 import dev.emi.emi.api.recipe.EmiRecipe;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.recipe.handler.EmiCraftContext;
 import dev.emi.emi.api.recipe.handler.StandardRecipeHandler;
+import dev.emi.emi.api.stack.EmiIngredient;
+import dev.emi.emi.api.stack.EmiStack;
+import dev.emi.emi.api.widget.Widget;
 
 import dev.gkissel.forgeweave.menu.ToolStationMenu;
 import dev.gkissel.forgeweave.menu.ToolStationTabs;
@@ -81,13 +87,58 @@ final class ToolStationRecipeHandler implements StandardRecipeHandler<ToolStatio
             // Large tools and, since issue #1006, the heavy armor set: Tool Forge only (issue #152).
             return false;
         }
+        if (recipe instanceof ModifierApplicationEmiRecipe modifier) {
+            return payable(modifier, context).isPresent();
+        }
         return tabFor(recipe) >= 0 && StandardRecipeHandler.super.canCraft(recipe, context);
     }
 
     @Override
     public boolean craft(EmiRecipe recipe, EmiCraftContext<ToolStationMenu> context) {
         selectTab(context.getScreenHandler(), tabFor(recipe));
+        if (recipe instanceof ModifierApplicationEmiRecipe modifier) {
+            return payable(modifier, context).filter(paid -> StandardRecipeHandler.super.craft(paid,
+                    withinTheSlots(paid, context))).isPresent();
+        }
         return StandardRecipeHandler.super.craft(recipe, context);
+    }
+
+    @Override
+    public void render(EmiRecipe recipe, EmiCraftContext<ToolStationMenu> context, List<Widget> widgets, GuiGraphics draw) {
+        // Marks what is missing of the way to pay that is on screen, the first one of the list.
+        EmiRecipe shown = recipe instanceof ModifierApplicationEmiRecipe modifier
+                ? modifier.paidWith().stream().findFirst().orElse(modifier) : recipe;
+        StandardRecipeHandler.super.render(shown, context, widgets, draw);
+    }
+
+    /** {@code modifier} with a way to pay the player has everything for, the one on screen before any other. */
+    private Optional<ModifierApplicationEmiRecipe> payable(ModifierApplicationEmiRecipe modifier,
+            EmiCraftContext<ToolStationMenu> context) {
+        return modifier.paidWith().stream()
+                .filter(paid -> StandardRecipeHandler.super.canCraft(paid, context)).findFirst();
+    }
+
+    /**
+     * {@code context} asking for no more levels at once than fit. EMI counts what is loaded already and
+     * adds to it, and would put 100 redstone in one slot for the second level of haste.
+     */
+    private EmiCraftContext<ToolStationMenu> withinTheSlots(EmiRecipe paid, EmiCraftContext<ToolStationMenu> context) {
+        List<Slot> slots = getCraftingSlots(paid, context.getScreenHandler());
+        int most = Integer.MAX_VALUE;
+        int loaded = Integer.MAX_VALUE;
+        for (int i = 0; i < slots.size(); i++) {
+            EmiIngredient input = paid.getInputs().get(i);
+            if (!input.isEmpty()) {
+                ItemStack held = slots.get(i).getItem();
+                boolean same = input.getEmiStacks().stream().anyMatch(stack -> stack.isEqual(EmiStack.of(held)));
+                int size = input.getEmiStacks().stream()
+                        .mapToInt(stack -> stack.getItemStack().getMaxStackSize()).min().orElse(1);
+                most = Math.min(most, size / (int) input.getAmount());
+                loaded = Math.min(loaded, same ? held.getCount() / (int) input.getAmount() : 0);
+            }
+        }
+        return new EmiCraftContext<>(context.getScreen(), context.getInventory(), context.getType(),
+                context.getDestination(), Math.min(context.getAmount(), Math.max(0, most - loaded)));
     }
 
     /** The menu slot the recipe's {@code input}-th input goes in. */

@@ -57,6 +57,7 @@ import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
 import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
 import dev.gkissel.forgeweave.api.modifier.Modifier;
 import dev.gkissel.forgeweave.modifier.ModifierEntry;
+import dev.gkissel.forgeweave.modifier.ModifierLevelCost;
 import dev.gkissel.forgeweave.modifier.ModifierRecipe;
 
 /**
@@ -930,43 +931,70 @@ public class BookScreen extends Screen {
      * bottom: the single-slot plate under the demo tool at {@code imgY - 27}, the tabletop at
      * {@code imgY - 24}, the tinted slot plate at {@code imgY} sized to how many reagent slots this
      * recipe needs ({@link ModifyPageContent#modifierSlotSprite}), each slot's items inside at
-     * upstream's per-slot offset ({@link ModifyPageContent#MODIFIER_SLOT_X}). Issue #781: an AND
-     * recipe ({@code ModifierRecipe#requireAllReagents}) gets one slot per declared reagent, each
-     * naming itself on hover; the legacy OR reading still draws a single slot whose accepted items
-     * cycle together, exactly as before {@link ModifierRecipe#reagentSlotCount} existed.
+     * upstream's per-slot offset ({@link ModifyPageContent#MODIFIER_SLOT_X}). What is in the slots is
+     * what the recipe viewers show ({@link ModifierLevelCost}), amounts included, one way to pay after
+     * another. Under the plate it says whether that is per level or for which level.
      */
     private void modifierDiagramBlock(List<Block> blocks, ResourceLocation id) {
-        List<List<ItemStack>> reagentSlots = modifierReagentSlots(id);
-        Sprite slot = ModifyPageContent.modifierSlotSprite(reagentSlots.size());
+        List<ReagentView> views = modifierReagents(id);
+        int slotCount = views.stream().mapToInt(view -> view.stacks().size()).max().orElse(0);
+        int lineCount = views.stream().mapToInt(view -> view.lines().size()).max().orElse(0);
+        Sprite slot = ModifyPageContent.modifierSlotSprite(slotCount);
         int sx = (PAGE_TEXT_W - slot.w()) / 2;
         int slotDy = 27; // the untinted plate over the demo tool sits 27 above the reagent plate
+        int linesDy = slotDy + slot.h() + 2;
         ItemStack demo = modifierDemoTool(id);
         List<Region> regions = new ArrayList<>();
-        for (int i = 0; i < reagentSlots.size(); i++) {
-            List<ItemStack> stacks = reagentSlots.get(i);
-            if (!stacks.isEmpty()) {
-                regions.add(new Region(sx + ModifyPageContent.MODIFIER_SLOT_X[i], slotDy + ModifyPageContent.MODIFIER_SLOT_Y[i],
-                        ITEM_SIZE, ITEM_SIZE, NO_TARGET, () -> List.of(cycled(stacks).getHoverName())));
-            }
+        for (int i = 0; i < slotCount; i++) {
+            int index = i;
+            regions.add(new Region(sx + ModifyPageContent.MODIFIER_SLOT_X[i], slotDy + ModifyPageContent.MODIFIER_SLOT_Y[i],
+                    ITEM_SIZE, ITEM_SIZE, NO_TARGET, () -> reagentTooltip(cycled(views).stack(index))));
         }
-        blocks.add(new Block(slotDy + slot.h() + 4, (graphics, x, y) -> {
+        blocks.add(new Block(linesDy + lineCount * this.font.lineHeight + 2, (graphics, x, y) -> {
             spriteBlit(graphics, ModifyPageContent.TABLE, x + sx + (slot.w() - ModifyPageContent.TABLE.w()) / 2,
                     y + 3, 0xFFFFFF);
             spriteBlit(graphics, slot, x + sx, y + slotDy, ModifyPageContent.SLOT_COLOR);
             graphics.renderItem(demo, x + sx + (slot.w() - ITEM_SIZE) / 2, y + 3);
             spriteBlit(graphics, ModifyPageContent.SLOT_1, x + sx, y, 0xFFFFFF);
-            for (int i = 0; i < reagentSlots.size(); i++) {
-                List<ItemStack> stacks = reagentSlots.get(i);
-                if (!stacks.isEmpty()) {
-                    graphics.renderItem(cycled(stacks), x + sx + ModifyPageContent.MODIFIER_SLOT_X[i],
-                            y + slotDy + ModifyPageContent.MODIFIER_SLOT_Y[i]);
-                }
+            if (views.isEmpty()) {
+                return;
+            }
+            ReagentView view = cycled(views);
+            for (int i = 0; i < slotCount; i++) {
+                ItemStack stack = view.stack(i);
+                int itemX = x + sx + ModifyPageContent.MODIFIER_SLOT_X[i];
+                int itemY = y + slotDy + ModifyPageContent.MODIFIER_SLOT_Y[i];
+                graphics.renderItem(stack, itemX, itemY);
+                graphics.renderItemDecorations(this.font, stack, itemX, itemY,
+                        ModifierLevelCost.isShortened(stack) ? ModifierLevelCost.shortCount(stack.getCount()) : null);
+            }
+            int lineY = y + linesDy;
+            for (Component line : view.lines()) {
+                graphics.drawString(this.font, line, x + (PAGE_TEXT_W - this.font.width(line)) / 2, lineY, TITLE_COLOR, false);
+                lineY += this.font.lineHeight;
             }
         }, regions));
     }
 
+    /** The name of a reagent, and its exact amount when the slot shows a short one. Nothing for an empty slot. */
+    private static List<Component> reagentTooltip(ItemStack stack) {
+        List<Component> lines = new ArrayList<>();
+        if (!stack.isEmpty()) {
+            lines.add(stack.getHoverName());
+            lines.addAll(ModifierLevelCost.exactLine(stack));
+        }
+        return lines;
+    }
+
+    /** One way to pay for a level: a stack per slot, and what it says under them. */
+    private record ReagentView(List<ItemStack> stacks, List<Component> lines) {
+        ItemStack stack(int slot) {
+            return slot < stacks.size() ? stacks.get(slot) : ItemStack.EMPTY;
+        }
+    }
+
     /** {@code ElementItem}'s cycle: the stack the current frame shows, advancing every 90 draws. */
-    private ItemStack cycled(List<ItemStack> stacks) {
+    private <T> T cycled(List<T> stacks) {
         return stacks.get((this.frame / MaterialPageContent.ITEM_SWITCH_TICKS) % stacks.size());
     }
 
@@ -1010,41 +1038,25 @@ public class BookScreen extends Screen {
     }
 
     /**
-     * The items each of the modifier's slots cycles through, one inner list per slot -- upstream
-     * {@code IModifierDisplay#getItems}. Empty outside a loaded world, which leaves every slot empty
-     * exactly as upstream leaves a modifier with no display items.
+     * What the modifier's slots cycle through -- upstream {@code IModifierDisplay#getItems}, with every
+     * recipe of the modifier and every level that costs something else. Empty outside a loaded world,
+     * which leaves the slot empty exactly as upstream leaves a modifier with no display items.
      */
-    private List<List<ItemStack>> modifierReagentSlots(ResourceLocation id) {
-        if (this.minecraft == null || this.minecraft.level == null) {
+    private List<ReagentView> modifierReagents(ResourceLocation id) {
+        HolderLookup.Provider registries = registries();
+        if (registries == null) {
             return List.of();
         }
-        return this.minecraft.level.registryAccess().registryOrThrow(ModifierRecipe.REGISTRY).stream()
-                .filter(recipe -> recipe.modifier().equals(id))
-                .findFirst()
-                .map(BookScreen::reagentSlotsOf)
-                .orElse(List.of());
-    }
-
-    /**
-     * One inner list per displayed slot (issue #781): an AND recipe keeps each declared
-     * {@link ModifierRecipe.Reagent} in its own slot instead of flattening them together, since none
-     * substitutes for another; the legacy OR reading still pools every reagent's items into the one
-     * slot they've always cycled in together. {@link ModifierRecipe#reagentSlotCount} is the same
-     * count this list's size always matches.
-     */
-    private static List<List<ItemStack>> reagentSlotsOf(ModifierRecipe recipe) {
-        if (recipe.requireAllReagents()) {
-            List<List<ItemStack>> slots = new ArrayList<>();
-            for (ModifierRecipe.Reagent reagent : recipe.reagents()) {
-                slots.add(List.of(reagent.ingredient().getItems()));
+        List<ModifierRecipe> recipes = this.minecraft.level.registryAccess().registryOrThrow(ModifierRecipe.REGISTRY)
+                .stream().filter(recipe -> recipe.modifier().equals(id)).toList();
+        List<ReagentView> views = new ArrayList<>();
+        for (ModifierLevelCost cost : ModifierLevelCost.ofAll(registries, recipes)) {
+            for (int way = 0; way < cost.ways(); way++) {
+                List<ItemStack> stacks = cost.way(way);
+                views.add(new ReagentView(stacks, cost.levelCap() == 0 ? cost.capLine(stacks.getFirst()) : cost.levelLines()));
             }
-            return slots;
         }
-        List<ItemStack> cycling = new ArrayList<>();
-        for (ModifierRecipe.Reagent reagent : recipe.reagents()) {
-            Collections.addAll(cycling, reagent.ingredient().getItems());
-        }
-        return List.of(cycling);
+        return views;
     }
 
     /** A tinted region blit from the modify sheet -- {@code ElementImage} with a colour. */
