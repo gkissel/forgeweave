@@ -110,7 +110,7 @@ public abstract class AmmoToolItem extends ToolItem {
     /**
      * Upstream {@code TinkerProjectileHandler#pickup} via {@code AmmoHelper}: a picked-up projectile
      * first tops up a matching tool -- same item, same materials -- anywhere in the inventory by
-     * one ammo. Healing across the Broken line is upstream's own {@code ToolHelper#healTool}, which
+     * the one ammo it carries. Healing across the Broken line is upstream's own {@code ToolHelper#healTool}, which
      * un-breaks a tool the moment it has durability again; {@code ToolAssemblyRecipes} clears the
      * flag the same way on repair.
      *
@@ -133,14 +133,15 @@ public abstract class AmmoToolItem extends ToolItem {
             if (candidate.getDamageValue() <= 0 && !isBroken(candidate)) {
                 continue; // already full
             }
-            if (currentAmmo(projectile) <= 0) {
+            int carried = projectile.getMaxDamage() - projectile.getDamageValue();
+            if (carried <= 0) {
                 return true;
             }
             // A Broken tool holds whatever ToolItem#damageItem's maxDamage - 1 floor left behind,
             // not a shot's worth (#697): un-breaking it is "exactly one ammo", upstream setAmmo(1).
             candidate.setDamageValue(isBroken(candidate)
-                    ? Math.max(0, candidate.getMaxDamage() - DURABILITY_PER_AMMO)
-                    : Math.max(0, candidate.getDamageValue() - DURABILITY_PER_AMMO));
+                    ? Math.max(0, candidate.getMaxDamage() - carried)
+                    : Math.max(0, candidate.getDamageValue() - carried));
             candidate.remove(ForgeweaveDataComponents.BROKEN.get());
             return true;
         }

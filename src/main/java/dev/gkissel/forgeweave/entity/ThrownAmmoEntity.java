@@ -18,6 +18,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
 
 import dev.gkissel.forgeweave.item.AmmoToolItem;
+import dev.gkissel.forgeweave.item.ToolItem;
 import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
 import dev.gkissel.forgeweave.tool.DamageXpLedger;
 
@@ -72,9 +73,13 @@ public abstract class ThrownAmmoEntity extends AbstractArrow implements IEntityW
         if (!level.addFreshEntity(thrown)) {
             return null;
         }
+        int had = held.getMaxDamage() - held.getDamageValue();
         boolean paid = AmmoToolItem.useAmmo(held, player, hand);
         if (!paid) {
             AmmoToolItem.carryNoAmmo(thrown.ammo());
+        } else if (!ToolItem.isBroken(held)) { // A trait can make a throw cheaper. It gives back what it cost.
+            int cost = had - (held.getMaxDamage() - held.getDamageValue());
+            thrown.ammo().setDamageValue(Math.max(thrown.ammo().getDamageValue(), held.getMaxDamage() - cost));
         }
         thrown.pickup = player.hasInfiniteMaterials() ? Pickup.CREATIVE_ONLY
                 : paid ? Pickup.ALLOWED : Pickup.DISALLOWED;

@@ -1245,7 +1245,7 @@ Forgeweave design, no Tinkers' Construct 2 counterpart. The maintainer approved 
 - **Parts**: knife blade and tool binding, at the Tool Station. No new part. The blade is an arrow head to the stat math, so it grants its material's head and projectile traits.
 - **Throw**: hold right-click for 0.75 seconds with either hand and let go. It leaves at 40 blocks per second and falls like an arrow. Letting go sooner, or changing slot, throws nothing.
 - **Damage**: (head attack + 2) x 0.9, at any distance, rounded up as every arrow's is. From behind up to 50% more, over the dagger's cone at half its size.
-- **Ammo**: durability is the ammo, 10 per throw, as with the shuriken. Durability is x0.6, which makes 15 throws in iron, 52 in manyullyn and 84 in netherite. A thrown one can be picked up for a minute by anybody with a kunai of the same materials that has room.
+- **Ammo**: durability is the ammo, 10 per throw, as with the shuriken. Durability is x0.6, which makes 15 throws in iron, 52 in manyullyn and 84 in netherite. One that hits a mob is used up, as an arrow is. One that misses can be picked up for a minute by anybody with a kunai of the same materials that has room.
 - **In the hand** it has no attack, like the shuriken. The dagger is the knife for that.
 - **What flies is a copy** of the tool with one throw in it, so `entity/ThrownAmmoEntity` is shared with the shuriken. The trident's `ThrownToolEntity` carries the tool itself, and nearly all it does is keep that one tool from getting lost. The two share the aiming (`combat/HeldThrow`).
 - **Option**: `content.throwingWeapons`, off in the classic preset. `rangedWeapons` turns it off too.

@@ -4719,7 +4719,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         // #1499
         toolProperties(ForgeweaveItems.TOOL_KUNAI,
                 "Knife blade and tool binding", "Hold right-click for 0.75 seconds to throw it",
-                "Up to 50% more damage from behind", "10 durability per throw", "Can be picked back up");
+                "Up to 50% more damage from behind", "10 durability per throw", "One that misses can be picked back up");
         // M4-7 (#682): the four plate pieces, from the 1.20 clone's encyclopedia
         // armor/tconstruct_plate_*.json bullets, minus the slot kinds Forgeweave lacks (D15: one
         // shared slot pool, no defense slots) and the chestplate's unarmed-attack line (no such

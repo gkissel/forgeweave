@@ -295,6 +295,23 @@ public class KunaiGameTests {
         helper.succeed();
     }
 
+    /** A trait that makes a throw cheaper makes what comes back smaller by as much. */
+    @GameTest(template = "empty")
+    public static void aCheaperThrowGivesBackWhatItCost(GameTestHelper helper) {
+        ServerPlayer player = holder(helper);
+        ItemStack held = player.getMainHandItem();
+        held.set(ForgeweaveDataComponents.TRAITS.get(), List.of(id("dense")));
+        held.setDamageValue(held.getMaxDamage() - 25);
+        for (int round = 0; round < 20; round++) {
+            int before = held.getDamageValue();
+            KunaiEntity thrown = land(throwIt(helper, player, InteractionHand.MAIN_HAND));
+            thrown.playerTouch(player);
+            helper.assertValueEqual(held.getDamageValue(), before, "damage after throwing it and picking it up");
+            thrown.discard();
+        }
+        helper.succeed();
+    }
+
     /** Nobody who asks a projectile for its item gets the tool, and one that bounces off drops nothing. */
     @GameTest(template = "empty")
     public static void whatFliesIsNotAnItem(GameTestHelper helper) {

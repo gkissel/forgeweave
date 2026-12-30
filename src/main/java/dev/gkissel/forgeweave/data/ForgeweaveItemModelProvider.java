@@ -844,9 +844,9 @@ public class ForgeweaveItemModelProvider extends ItemModelProvider {
                     .transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND)
                     .rotation(0, 90, 125).translation(0, 4.0F, 0.5F).scale(0.85F).end()
                     .transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND)
-                    .rotation(6, -30, -143).translation(0, 5.6F, -2.0F).scale(0.68F).end()
+                    .rotation(6, -30, -143).translation(0, 5.0F, -2.0F).scale(0.6F).end()
                     .transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND)
-                    .rotation(6, -30, 127).translation(0, 5.6F, -2.0F).scale(0.68F).end()
+                    .rotation(6, -30, 127).translation(0, 5.0F, -2.0F).scale(0.6F).end()
                     .end());
 
     /**
