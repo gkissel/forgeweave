@@ -129,6 +129,7 @@ import dev.gkissel.forgeweave.recipe.AlloyRecipe; // #98
 import dev.gkissel.forgeweave.recipe.CoreTransformRecipe; // #845
 import dev.gkissel.forgeweave.recipe.EntityMeltingRecipe; // #270
 import dev.gkissel.forgeweave.recipe.ForgeweaveRecipeSerializers;
+import dev.gkissel.forgeweave.recipe.GearConversionRule;
 import dev.gkissel.forgeweave.recipe.MeltingRecipe;
 import dev.gkissel.forgeweave.recipe.SmelteryFuel;
 import dev.gkissel.forgeweave.sound.ForgeweaveSounds; // #453
@@ -559,6 +560,9 @@ public class Forgeweave {
         // more: the client needs them so a held tool's modifier hooks answer the same on both sides,
         // and so neoforge:conditions existence-gates a definition exactly as it gates a material.
         event.dataPackRegistry(ModifierDefinition.REGISTRY, ModifierDefinition.CODEC, ModifierDefinition.CODEC);
+        // The exceptions to how a plain item converts. The client needs them for the recipe viewers and for
+        // the preview's warning.
+        event.dataPackRegistry(GearConversionRule.REGISTRY, GearConversionRule.CODEC, GearConversionRule.CODEC);
     }
 
     /**

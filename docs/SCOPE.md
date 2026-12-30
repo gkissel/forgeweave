@@ -1314,6 +1314,17 @@ A seared block can keep the look of a smeltery tier, so a player can build with 
 
 A new look costs 1,075 block states and one recipe file.
 
+### Gear conversion (2026-12-30)
+
+A plain tool, sword, shield or armor piece alone in a crafting grid becomes the Forgeweave one. 1.12 has nothing like it. The maintainer asked for it on 2026-12-30.
+
+- **What it becomes.** Pickaxe, Shovel, Hatchet, Mattock for a hoe, Broadsword, Shield and the light armor pieces. The head or plating is of the item's material and everything else is Wood.
+- **No list of items.** The kind is the vanilla class. The material is the one whose repair item the item is repaired with. `forgeweave/gear_conversion` files add exceptions and the item tag `forgeweave:not_convertible` refuses.
+- **What does not convert.** Anything without a material here (gold, turtle scute), without an equal, or that needs the Tool Forge (crossbow, mace). A bow, because a wooden Shortbow lasts 35 uses and a vanilla bow 384. Another mod's item with a method, component, attribute or storage of its own. Any item with data on it that the result cannot carry.
+- **What comes along.** The share of durability left, the name, the anvil cost and armor trim. Enchantments follow `allowVanillaEnchanting`, except a curse, which always stays. The result slot names what will be lost.
+- **Its parts stay with it.** `forgeweave:converted_parts` marks them. A part exchange uses a marked part up instead of returning it.
+- **Option.** `content.gearConversion`, off in the classic preset.
+
 ### Non-goals for M8
 
 Curios (D-M8-4, until a back or charm item exists) · a Create blaze burner seam or any other per-mod heat block, superseded by the energized tank (D-M8-3, D-M8-11) · Ars Nouveau · a Create part factory: Forgeweave parts are made at Forgeweave stations (D-M8-16) · a fourth harvest tier above `resonite` (D-M8-10) · liquid or gas forms of any Forgeweave material, which stay molten-only (D-M8-6) · a Mekanism heat handler, since D-M8-11's tank already takes Forge Energy and a second heat protocol buys nothing · Forgeweave recipes that consume its own plates, rods, gears or wires, which exist for other mods (D-M8-6) · item forms for Track A materials, whose own mods own them (D-M8-6) · the tiered smeltery automation block of [#986](https://github.com/gkissel/forgeweave/issues/986), parked (D-M8-14) · GuideME, and any replacement of the in-game book, which already carries the materials handbook, the leveling page and the station pages at 1.12-parity shape ([#974](https://github.com/gkissel/forgeweave/issues/974), confirmed 2026-09-18) · deriving code or assets from Apotheosis, EMI, Curios or Draconic Evolution (JC-A) · toggling Track A material presets (D-M8-5) · Blood Magic presets: the watch was replaced by Neo Vitae on 2026-10-07 ([#858](https://github.com/gkissel/forgeweave/issues/858)) · mirroring, migrating or owning Apotheosis affix data (JC-D) · a Forgeweave enchanting station, or any change to what `allowVanillaEnchanting` means · GameTests that require a live Apotheosis or EMI instance (JC-B: those are checklist lines) · Just Dire Things upgrades on Forgeweave tools and armor, which the mod's own `instanceof` gating makes unreachable (D-M8-22), along with the mixin and the reimplementation that would work around it · custom Epic Fight animations for Forgeweave weapons, until the mod's own animation pipeline and a designer are available (D-M8-23).

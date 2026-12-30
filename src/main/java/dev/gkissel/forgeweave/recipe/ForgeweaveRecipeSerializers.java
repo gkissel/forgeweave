@@ -74,6 +74,11 @@ public final class ForgeweaveRecipeSerializers {
             MOMS_SPAGHETTI = RECIPE_SERIALIZERS.register("moms_spaghetti",
                     () -> new SimpleCraftingRecipeSerializer<>(MomsSpaghettiRecipe::new));
 
+    /** {@link GearConversionRecipe}: a plain tool or armor piece on its own becomes a Forgeweave one. */
+    public static final DeferredHolder<RecipeSerializer<?>, SimpleCraftingRecipeSerializer<GearConversionRecipe>>
+            GEAR_CONVERSION = RECIPE_SERIALIZERS.register("gear_conversion",
+                    () -> new SimpleCraftingRecipeSerializer<>(GearConversionRecipe::new));
+
     public static final DeferredRegister<RecipeType<?>> RECIPE_TYPES =
             DeferredRegister.create(Registries.RECIPE_TYPE, Forgeweave.MODID);
 

@@ -303,6 +303,15 @@ public final class ForgeweaveConfig {
      */
     public static final ModConfigSpec.BooleanValue SEARED_LOOKS;
 
+    /**
+     * A plain tool, weapon or armor piece on its own in a crafting grid becomes the Forgeweave one
+     * ({@code recipe.GearConversion}), which 1.12 never had. Off, nothing converts and the recipe viewers
+     * list nothing. Gear converted before stays as it is.
+     *
+     * @see #HARVEST_TOOLS
+     */
+    public static final ModConfigSpec.BooleanValue GEAR_CONVERSION;
+
     /** The most items one Caster cycle may melt or cast, whatever the size of its multiblock. */
     public static final ModConfigSpec.IntValue SEARED_CASTER_MAX_BATCH;
 
@@ -1300,6 +1309,13 @@ public final class ForgeweaveConfig {
                         "next to every core, for walls and for building elsewhere. With this off the ones that",
                         "already have a look keep it and grout still takes it off, but no more can be made.")
                 .define("searedLooks", true);
+        GEAR_CONVERSION = builder
+                .comment("If true, a plain tool, weapon or armor piece on its own in a crafting grid becomes the",
+                        "Forgeweave one: a head or plating of its material, the rest of wood. This includes metals",
+                        "that otherwise need the smeltery. Its enchantments come along only while",
+                        "allowVanillaEnchanting is on. The item tag forgeweave:not_convertible refuses an item, and",
+                        "files under data/<pack>/forgeweave/gear_conversion add one.")
+                .define("gearConversion", true);
         builder.pop();
         CONTENT_SPEC = builder.build();
 
@@ -1656,7 +1672,7 @@ public final class ForgeweaveConfig {
 
         CLASSIC_OFF = Set.of(
                 ARMOR, ARMOR_OVERFLOW, TOOL_LEVELING, MODIFIER_WORKTABLE, BORDERLESS_GLASS, CLEAR_GLASS_PANES, SEARED_CASTER,
-                LUMBER_AXE_SNEAK, DECORATIVE_SEARED_BLOCKS, SEARED_LOOKS,
+                LUMBER_AXE_SNEAK, DECORATIVE_SEARED_BLOCKS, SEARED_LOOKS, GEAR_CONVERSION,
                 MODERN_MATERIALS, TRACK_B_MATERIALS, GEN_TRACK_B_ORES,
                 ENERGIZED_TANK, DRACONIC_FUSION, DRACONIC_MODULES, CREATE_GOGGLES, CREATE_RECIPES,
                 APOTHEOSIS_SOCKETS, APOTHEOSIS_AFFIXES, APOTHEOSIS_ENCHANTING, POWAH_MODIFIERS,
