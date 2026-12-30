@@ -1,6 +1,7 @@
 package dev.gkissel.forgeweave.gametest;
 
 import java.util.List;
+import java.util.UUID;
 
 import net.minecraft.core.BlockPos;
 import dev.gkissel.forgeweave.gametest.GameTest;
@@ -222,6 +223,86 @@ public class IndestructibleDropGameTests {
             helper.assertFalse(dropped.hurtServer(level, level.damageSources().lava(), 4.0F),
                     "a dropped sharpening kit must be immune to lava");
             helper.assertFalse(dropped.isRemoved(), "lava must not destroy the dropped sharpening kit");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * Vanilla decides who may pick a drop up, and how soon, after it has added the entity to the level.
+     * All of that must reach the replacement, and so must a stack or a place changed that late.
+     */
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void whatIsSetAfterTheDropReachesTheReplacement(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        UUID target = UUID.randomUUID();
+        ItemEntity vanilla = drop(helper, new ItemStack(ForgeweaveItems.PART_PICKAXE_HEAD.get()));
+        vanilla.setTarget(target);
+        vanilla.setThrower(player);
+        vanilla.setPickUpDelay(300);
+        vanilla.setItem(new ItemStack(ForgeweaveItems.PART_AXE_HEAD.get(), 2));
+        double x = vanilla.getX() + 1.0;
+        vanilla.setPos(x, vanilla.getY(), vanilla.getZ());
+
+        whenSwapped(helper, () -> {
+            IndestructibleItemEntity dropped = onlyIndestructible(helper);
+            helper.assertTrue(target.equals(dropped.getTarget()), "expected the drop to stay reserved, got " + dropped.getTarget());
+            helper.assertTrue(dropped.getOwner() == player, "expected the thrower to carry over, got " + dropped.getOwner());
+            helper.assertTrue(dropped.hasPickUpDelay(), "expected the pickup delay to carry over");
+            helper.assertTrue(dropped.getItem().is(ForgeweaveItems.PART_AXE_HEAD.get()) && dropped.getItem().getCount() == 2,
+                    "expected the changed stack, got " + dropped.getItem());
+            helper.assertTrue(Math.abs(dropped.getX() - x) < 0.01, "expected the changed place, got " + dropped.getX() + " for " + x);
+            helper.assertValueEqual(dropped.lifespan, Integer.MAX_VALUE, "lifespan");
+            helper.succeed();
+        });
+    }
+
+    /** An original that is empty by the time the replacement joins gets none. */
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void anEmptiedDropIsNotReplaced(GameTestHelper helper) {
+        drop(helper, new ItemStack(ForgeweaveItems.PART_PICKAXE_HEAD.get())).setItem(ItemStack.EMPTY);
+        helper.runAfterDelay(20, () -> {
+            helper.assertTrue(indestructibles(helper).isEmpty(), "found " + indestructibles(helper));
+            helper.succeed();
+        });
+    }
+
+    /** A drop nobody can pick up goes when vanilla's would. */
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void aDropNobodyCanPickUpStillDespawns(GameTestHelper helper) {
+        ItemEntity vanilla = drop(helper, new ItemStack(ForgeweaveItems.PART_PICKAXE_HEAD.get()));
+        vanilla.setNeverPickUp();
+        vanilla.lifespan = 40;
+
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertFalse(indestructibles(helper).isEmpty(), "waiting for the replacement"))
+                .thenIdle(60)
+                .thenExecute(() -> helper.assertTrue(indestructibles(helper).isEmpty(), "still there: " + indestructibles(helper)))
+                .thenSucceed();
+    }
+
+    /** The drop outlives the player it is reserved for, so the reservation ends after vanilla's 5 minutes. */
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void aReservationEndsAfterFiveMinutes(GameTestHelper helper) {
+        ItemEntity vanilla = drop(helper, new ItemStack(ForgeweaveItems.PART_PICKAXE_HEAD.get()));
+        vanilla.setTarget(UUID.randomUUID());
+
+        whenSwapped(helper, () -> {
+            TagValueOutput output =
+                    TagValueOutput.createWithContext(ProblemReporter.DISCARDING, helper.getLevel().registryAccess());
+            IndestructibleItemEntity dropped = onlyIndestructible(helper);
+            helper.assertTrue(dropped.save(output), "a dropped part must be saved");
+            CompoundTag tag = output.buildResult();
+            dropped.discard(); // or the two merge and take the lower age
+            tag.putShort("Age", (short) 5990);
+            IndestructibleItemEntity aged = (IndestructibleItemEntity) EntityType.loadEntityRecursive(
+                    tag, helper.getLevel(), new EntitySpawnRequest(EntitySpawnReason.LOAD, false), e -> e);
+            for (int tick = 0; tick < 9; tick++) {
+                aged.tick();
+            }
+            helper.assertTrue(aged.getTarget() != null, "still reserved a tick before 5 minutes");
+            aged.tick();
+            helper.assertTrue(aged.getTarget() == null, "free for everyone after 5 minutes");
+            helper.assertFalse(aged.isRemoved(), "the drop itself must stay");
             helper.succeed();
         });
     }
