@@ -28,6 +28,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -760,6 +761,34 @@ public class ReplacedGearGameTests {
         });
         ReplacedGear.reapplyEquipment(player);
         helper.assertTrue(player.getArmorValue() == 20, "and count again with the option off");
+        player.discard();
+        helper.succeed();
+    }
+
+    /** Armor that waits on a creative player's body protects from nothing, and an effect that was running ends. */
+    @GameTest(template = "empty")
+    public static void aCreativePlayersWornEnchantmentsStop(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        player.setGameMode(GameType.CREATIVE);
+        fillInventory(player);
+        helper.setBlock(STAND.below(), Blocks.SOUL_SAND);
+        wear(player, protectiveSet(helper));
+        player.getItemBySlot(EquipmentSlot.FEET).enchant(holder(helper, Enchantments.SOUL_SPEED), 3);
+        double walking = player.getAttributeValue(Attributes.MOVEMENT_SPEED);
+        tick(player);
+        EnchantmentHelper.runLocationChangedEffects(helper.getLevel(), player);
+        DamageSource blow = player.damageSources().mobAttack(helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, TARGET));
+        helper.assertTrue(EnchantmentHelper.getDamageProtection(helper.getLevel(), player, blow) == 16.0F
+                && player.getAttributeValue(Attributes.MOVEMENT_SPEED) > walking, "Protection and Soul Speed have to work first");
+        withOption(() -> {
+            ReplacedGear.reapplyEquipment(player);
+            tick(player);
+            EnchantmentHelper.runLocationChangedEffects(helper.getLevel(), player);
+            helper.assertTrue(carried(player, Items.DIAMOND_BOOTS) == 1, "the boots have to be on still");
+            helper.assertTrue(EnchantmentHelper.getDamageProtection(helper.getLevel(), player, blow) == 0.0F, "Protection must stop");
+            helper.assertTrue(player.getAttributeValue(Attributes.MOVEMENT_SPEED) == walking, "and so must Soul Speed");
+        });
+        blow.getEntity().discard();
         player.discard();
         helper.succeed();
     }
