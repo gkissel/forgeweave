@@ -13,6 +13,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
 
+import dev.gkissel.forgeweave.client.throwing.ThrowAnimations;
 import dev.gkissel.forgeweave.entity.ThrownToolEntity;
 
 /**
@@ -31,6 +32,9 @@ public class ThrownToolRenderer extends EntityRenderer<ThrownToolEntity> {
     @Override
     public void render(ThrownToolEntity entity, float entityYaw, float partialTicks, PoseStack poseStack,
             MultiBufferSource buffer, int packedLight) {
+        if (entity.isRemoved() && ThrowAnimations.enabled()) {
+            return; // Vanilla lets what is picked up fly on for a moment, and by now the hand has it.
+        }
         poseStack.pushPose();
         poseStack.mulPose(Axis.YP.rotationDegrees(Mth.lerp(partialTicks, entity.yRotO, entity.getYRot()) - 90.0F));
         poseStack.mulPose(Axis.ZP.rotationDegrees(Mth.lerp(partialTicks, entity.xRotO, entity.getXRot()) - 90.0F));

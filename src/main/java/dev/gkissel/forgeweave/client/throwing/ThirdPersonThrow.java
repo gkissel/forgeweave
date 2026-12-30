@@ -37,6 +37,8 @@ public final class ThirdPersonThrow {
     private static final float WALK_SWAY = 0.35F;
     /** Walking speed, from 0 to 1, at which nothing is left of the stance. */
     private static final float STANCE_WALK = 0.4F;
+    /** Radians, squared, that tell another mod's arm from ours. */
+    private static final float MOVED_ARM = 1.0E-4F;
     private static final Quaternionf STILL = new Quaternionf();
     /** The models that still have the last pose in them. */
     private static final Set<HumanoidModel<?>> MOVED = Collections.newSetFromMap(new WeakHashMap<>());
@@ -116,6 +118,7 @@ public final class ThirdPersonThrow {
         }
         arm.rotateLocalX(sway * (1.0F - pose.followLook));
         rotate(main, rotation(main).slerp(arm, weight));
+        side.arm.set(main.xRot, main.yRot, main.zRot);
         if (whole) {
             Quaternionf free = new Quaternionf(torso).mul(rotation(off));
             boolean empty = player.getItemInHand(hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND
@@ -161,7 +164,8 @@ public final class ThirdPersonThrow {
     }
 
     /**
-     * In place of {@code ItemInHandLayer#renderArmWithItem}.
+     * In place of {@code ItemInHandLayer#renderArmWithItem}. Not while the arm is somewhere else than {@link #pose}
+     * left it: then another mod has a move of its own under way, as Better Combat for a blow, and the weapon is its too.
      *
      * @param model the holder's model, already posed
      * @return whether the hand was one of ours
@@ -176,6 +180,12 @@ public final class ThirdPersonThrow {
         double now = ThrowHands.now(player, partialTick());
         if (side == null || !side.playback.active(now) || ThrowAnimations.of(stack) != side.animation) {
             return false;
+        }
+        if (model instanceof HumanoidModel<?> body) {
+            ModelPart part = arm == HumanoidArm.LEFT ? body.leftArm : body.rightArm;
+            if (side.arm.distanceSquared(part.xRot, part.yRot, part.zRot) > MOVED_ARM) {
+                return false;
+            }
         }
         ThrowPose pose = side.playback.pose(side.view(false), now);
         if (pose.weaponVisible()) {

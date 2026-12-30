@@ -48,7 +48,7 @@ final class ThrowHands {
 
     private static final float TICK = 0.05F;
     /** Blocks at which a hand goes out for the weapon that comes back to it. */
-    private static final double REACH = 3.5;
+    private static final double REACH = 6.0;
     /** The part of the cooldown that is left right after a throw, less a tick of leeway. */
     private static final float JUST_THROWN = 0.7F;
 
@@ -58,6 +58,8 @@ final class ThrowHands {
         /** What it last held, which a hand that threw it whole still needs. */
         @Nullable
         ThrowAnimation animation;
+        /** The angles its arm was last posed at, in third person. */
+        final Vector3f arm = new Vector3f();
         private int slot = -1;
 
         /**

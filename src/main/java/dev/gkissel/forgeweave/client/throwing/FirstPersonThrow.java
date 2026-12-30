@@ -53,8 +53,27 @@ public final class FirstPersonThrow {
     private static final float SHOULDER_X = 5.0F;
     private static final float SHOULDER_Y = 2.0F;
 
+    /** Seconds since this class drew a hand within which it still counts as the one that does. */
+    private static final double STILL_OURS = 0.1;
+
+    /** When this class last drew each hand. */
+    private static final double[] DRAWN = {Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY};
     private static boolean drawingArm;
     private static final ArmArmor[] ARMOR = new ArmArmor[2];
+
+    /**
+     * The end of a throw whose weapon has left the hand. A hand with nothing in it is nobody's in particular, so
+     * whoever drew it up to now finishes the move before anyone else takes over.
+     */
+    @SubscribeEvent(priority = EventPriority.HIGH)
+    static void finishThrow(RenderHandEvent event) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player != null && player.getItemInHand(event.getHand()).isEmpty()
+                && ThrowHands.view(event.getHand()).playback.away()
+                && ThrowHands.now(player, event.getPartialTick()) - DRAWN[event.getHand().ordinal()] < STILL_OURS) {
+            renderHand(event);
+        }
+    }
 
     @SubscribeEvent(priority = EventPriority.LOW)
     static void renderHand(RenderHandEvent event) {
@@ -67,15 +86,16 @@ public final class FirstPersonThrow {
         ItemStack shown = event.getItemStack(); // Runs behind while vanilla lowers what was held before.
         ThrowHands.Side side = ThrowHands.view(hand);
         double now = ThrowHands.now(player, event.getPartialTick());
-        boolean leaving = !shown.isEmpty() && shown.getItem() != stack.getItem();
-        if (leaving && (ThrowAnimations.of(shown) == null || ThrowAnimations.of(shown) != side.animation
-                || side.playback.away())) {
+        boolean thrown = stack.isEmpty() && side.playback.away(); // Vanilla still lowers what has long been in the air.
+        boolean leaving = !thrown && !shown.isEmpty() && shown.getItem() != stack.getItem();
+        if (leaving && (ThrowAnimations.of(shown) == null || ThrowAnimations.of(shown) != side.animation)) {
             return;
         }
         if (!leaving && !side.update(player, hand, stack, true, true, now) || !side.playback.active(now)) {
             return;
         }
         event.setCanceled(true);
+        DRAWN[hand.ordinal()] = now;
         boolean left = ThrowHands.isLeft(player, hand);
         View view = side.view(true);
         ThrowPose pose = side.playback.pose(view, now);

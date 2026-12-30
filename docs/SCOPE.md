@@ -1278,6 +1278,18 @@ Forgeweave design, no Tinkers' Construct 2 counterpart, with the look and the nu
 | Manyullyn | 24, 36 | 10.9 | 5 | 21.5 | 11.6 |
 | Netherite | 20, 30 | 9.1 | 5 | 40.5 | 11.8 |
 
+### How the thrown weapons move
+
+Forgeweave design. The maintainer approved the moves of the trident, the kunai, the throwing axe and the shuriken on 2026-12-30, first as videos and then in the game.
+
+- **First person shows the arm**, which vanilla does not do behind an item: the player's own, one block of 4x12x4 pixels or 3x12x4, with the sleeve and any mod's chestplate. While the axe is aimed the other hand points at the target, if it is empty.
+- **The trident rests and aims where vanilla's does.** Only the way between the two, the throw, the catch and the jab are ours.
+- **The files** are `assets/forgeweave/throw_animations/<item>.json`, so a resource pack can replace them. Each move is keyframes for the arms, the body and the weapon, made in Blockbench and played with its own curves (`client/throwing/ThrowClip`). No animation library is needed.
+- **Nothing holds the player up.** The server keeps every time it had. A wind-up is stretched to `HeldThrow#windUpTicks`, and any change of plans blends from the pose the hand is in.
+- **Nothing is sent.** `client/throwing/ThrowHands` reads the held item, how long it has been used, the swing and the projectiles, which clients know about every player anyway.
+- **Option**: `throwAnimations` in the client config. Off, the weapons are held the way vanilla would.
+- **Better Combat and Epic Fight** stay data-only (D-M8-23). Better Combat needs nothing: it animates a blow, and the rest is ours. Epic Fight draws first person itself in battle mode, and an `item_skins` file for each of the four gives it back. In third person its battle mode has a body of its own, so there only the trident is seen aiming.
+
 ### Datapack modifier definitions (#973, ADR-0004 item 3 closed 2026-09-18)
 
 ADR-0004 item 3's second half, delivered for modifiers and closing the ADR. One file per modifier under `data/<namespace>/forgeweave/modifier_definition/<name>.json`, flat, shaped exactly like M6's `trait_definition` so a pack author learns one idiom: `behavior` picks a parameterized class from the library (`ModifierLibrary`), the other fields are its parameters. Optional `neoforge:conditions` existence-gates it exactly like a material. Built-in ids always win a collision. A wrong `behavior` id, a missing parameter or an unknown enum value fails the data load with the known ids listed, never a silent no-op modifier. The pack supplies the id's `modifier.<namespace>.<path>.name` / `.description` lang keys, which is all tooltips, the Tool Station panel and the guide book need.

@@ -61,10 +61,14 @@ public final class ThrowAnimations extends SimpleJsonResourceReloadListener {
         FirstPersonThrow.forgetModels();
     }
 
+    public static boolean enabled() {
+        return ForgeweaveClientConfig.THROW_ANIMATIONS.get();
+    }
+
     /** @return how {@code stack} moves, or {@code null} for a stack that does not or with the option off */
     @Nullable
     static ThrowAnimation of(ItemStack stack) {
-        return stack.isEmpty() || loaded.isEmpty() || !ForgeweaveClientConfig.THROW_ANIMATIONS.get() ? null
+        return stack.isEmpty() || loaded.isEmpty() || !enabled() ? null
                 : loaded.get(BuiltInRegistries.ITEM.getKey(stack.getItem()));
     }
 }
