@@ -1,0 +1,61 @@
+---
+title: Getting started
+description: From an empty inventory to a first pickaxe, a first smeltery, a first iron tool and a first set of armor in Forgeweave.
+---
+
+import BookText from '../../components/BookText.astro';
+import Recipe from '../../components/Recipe.astro';
+import { smeltery, url as link } from '../../lib/data';
+
+Forgeweave comes with a guide book, "Materials and You". You get one the first time you join a world, and a blank pattern with a book makes another. This page follows the same path. You need only wood to begin.
+
+## First pickaxe
+
+Build the 3 stations first. Each one is a blank pattern on top of a block.
+
+<div class="recipes">
+<Recipe id="stencil_table" />
+<Recipe id="part_builder" />
+<Recipe id="tool_station" />
+</div>
+
+<BookText id="intro.blank_pattern" take={1} />
+
+Then make the parts and put them together.
+
+<BookText id="intro.first_pickaxe" />
+
+Every tool earns levels while you use it, and each level gives 1 more slot for [modifiers](/modifiers/).
+
+## First smeltery
+
+Metal is melted and cast, not carved, so the next step is a smeltery.
+
+<BookText id="smeltery.grout" />
+
+<div class="recipes">
+<Recipe id="grout" />
+<Recipe id="standard_core" />
+<Recipe id="casting_table" />
+</div>
+
+<figure class="shot"><img src={link(smeltery.cores[0].picture)} width="400" height="344" alt="A small smeltery: seared floor, 2 courses of wall, and in front a tank, the core and a drain" /><figcaption>A 3x3 interior with 2 courses of wall. In front, from left to right: tank, core and drain.</figcaption></figure>
+
+<BookText id="smeltery.structure" />
+
+Fill the tank with lava, put ore in the core, and wait. [Building and fuel](/smeltery/) has the details.
+
+## First iron tool
+
+<BookText id="casting.first_iron_part" />
+
+## First armor
+
+<BookText id="armor.first_set" take={3} />
+
+## Where to go next
+
+- [Materials](/materials/): find the next metal your tools can mine.
+- [Alloys](/smeltery/alloys/): rose gold and steel need nothing more than the first smeltery.
+- [Modifiers](/modifiers/): a new tool has 3 free slots.
+- [Tool Planner](/tool-planner/): try a build before you spend an ingot.

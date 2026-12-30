@@ -1,0 +1,57 @@
+{
+  "reference": "1.21.1",
+  "recipes": [
+    "grout",
+    "stencil_table",
+    "part_builder",
+    "tool_station",
+    "tool_forge",
+    "standard_core",
+    "casting_table",
+    "casting_basin",
+    "faucet",
+    "seared_caster",
+    "alloy_caster",
+    "caster_hub",
+    "energized_tank",
+    "modifier_worktable",
+    "extra_modifier"
+  ],
+  "specialModifiers": {
+    "embossment": {
+      "name": "Embossing",
+      "levels": 1,
+      "slots": "None",
+      "fits": "Tools, weapons and armor",
+      "args": [
+        "the donor part's material"
+      ],
+      "icon": "forgeweave:green_slime_crystal"
+    },
+    "fortification": {
+      "levels": 1,
+      "slots": "None",
+      "fits": "Mining and farming tools"
+    },
+    "overslime": {
+      "levels": 1,
+      "slots": "None",
+      "fits": "Gear with the Overslime trait",
+      "action": true
+    },
+    "socket_gem": {
+      "levels": 1,
+      "slots": "None",
+      "fits": "Gear with an empty socket",
+      "action": true
+    },
+    "extra_slot": {
+      "levels": 5,
+      "slots": "Adds 1 per level",
+      "fits": "Tools, weapons and armor"
+    }
+  },
+  "madeWith": {
+    "atomic_matter_alloy": "Made in Mekanism's Antiprotonic Nucleosynthesizer, so you need Mekanism to get it."
+  }
+}

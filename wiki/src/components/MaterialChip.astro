@@ -1,0 +1,8 @@
+---
+import { materialById, url } from '../lib/data';
+import MaterialIcon from './MaterialIcon.astro';
+interface Props { id: string; note?: string }
+const { id, note } = Astro.props;
+const m = materialById.get(id)!;
+---
+<a class="material-chip" href={url(`/materials/${id}/`)} data-versions={m.versions.join(' ')}><MaterialIcon id={id} size={16} />{m.name}{note && <small>{note}</small>}</a>

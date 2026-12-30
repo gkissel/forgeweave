@@ -1,0 +1,45 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import BookText from '../../components/BookText.astro';
+import Recipe from '../../components/Recipe.astro';
+import Table from '../../components/Table.astro';
+import { buckets, config, smeltery, url } from '../../lib/data';
+const option = (key: string) => config.flatMap((f) => f.options).find((o) => o.key === key)!.fallback;
+const headings = [['cores', 'The four cores'], ['bricks', 'Grout and seared bricks'], ['structure', 'Building it'], ['working', 'Using it'], ['fuel', 'Fuel and heat'], ['energized', 'Energized Tank'], ['mobs', 'Melting mobs'], ['furnace', 'Seared Furnace'], ['reservoir', 'Seared Reservoir']].map(([slug, text]) => ({ depth: 2, slug: slug!, text: text! }));
+---
+<StarlightPage frontmatter={{ title: 'Smeltery', description: 'How to build the Forgeweave smeltery, what each core multiplies, the fuels and the Energized Tank.' }} headings={headings}>
+	<BookText id="smeltery.intro" />
+	<h2 id="cores">The four cores</h2>
+	<p>The core sets how much metal an ore gives and how fast everything melts. When you upgrade it, the walls take on its look.</p>
+	<div class="tiers not-content">{smeltery.cores.map((c) => (
+		<figure><img src={url(c.picture)} width="400" height="344" alt={`A smeltery with the ${c.name}`} /><figcaption><b>{c.name.replace(' Core', '')}</b><strong>{c.ingots} ingots per ore</strong>melts {c.speed === 1 ? 'at normal speed' : `${c.speed}x as fast`}</figcaption></figure>
+	))}</div>
+	<Table head={['Core', { label: 'Ingots per ore', num: true }, { label: 'Melting speed', num: true }, 'How to get it']} rows={smeltery.cores.map((c) => [c.name, c.ingots, `${c.speed}x`, c.from ? `Pour ${buckets(c.from.amount)} of ${c.from.fluid} over a ${c.from.block} with a Faucet` : 'Craft it from 8 seared bricks'])} />
+	<p>Only ore and raw ore get the bonus. An ingot or a block melts back into exactly what it was.</p>
+	<h2 id="bricks">Grout and seared bricks</h2>
+	<BookText id="smeltery.grout" />
+	<div class="recipes"><Recipe id="grout" /><Recipe id="standard_core" /><Recipe id="faucet" /><Recipe id="casting_table" /><Recipe id="casting_basin" /></div>
+	<h2 id="structure">Building it</h2>
+	<BookText id="smeltery.structure" />
+	<h2 id="working">Using it</h2>
+	<BookText id="smeltery.working" />
+	<h2 id="fuel">Fuel and heat</h2>
+	<Table head={['Fuel', { label: 'Heat', num: true }, { label: 'Used per step', num: true }, { label: 'Work per bucket', num: true }]} rows={smeltery.fuels.map((f) => [f.name, f.temperature, `${f.amount} mB`, `${f.work}x`])} />
+	<BookText id="smeltery.fuel" />
+	<h2 id="energized">Energized Tank</h2>
+	<BookText id="smeltery.energized" />
+	<div class="recipes"><Recipe id="energized_tank" /></div>
+	<p>
+		By default the tank holds {Number(option('energizedTankBuffer')).toLocaleString('en')} FE and spends {option('energizedTankRfPerMeltTickBase')} FE per melt step for every{' '}
+		{option('energizedTankTemperatureDivisor')} degrees. Overdrive melts {option('energizedTankOverdriveProgress')}x as fast for {option('energizedTankOverdriveCost')}x the energy. A server can change all of it in the <a href={url('/config/#compat')}>config</a>.
+	</p>
+	<h2 id="mobs">Melting mobs</h2>
+	<BookText id="smeltery.entity_melting" />
+	<Table head={['Mob', 'Gives', { label: 'mB per heart', num: true }]} rows={[...smeltery.mobs.map((m) => [m.mobs.join(', '), m.fluid, m.amount]), ['Most other living things', 'Blood', 20]]} />
+	<h2 id="furnace">Seared Furnace</h2>
+	<BookText id="smeltery.furnace" skip={1} />
+	<BookText id="smeltery.furnace_structure" />
+	<h2 id="reservoir">Seared Reservoir</h2>
+	<BookText id="smeltery.reservoir" />
+	<BookText id="smeltery.reservoir_structure" />
+</StarlightPage>

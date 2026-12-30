@@ -1,0 +1,45 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import BookText from '../../components/BookText.astro';
+import Icon from '../../components/Icon.astro';
+import { levels, meta, parts, tools, url } from '../../lib/data';
+const groups = [
+	{ id: 'mining', title: 'Mining and farming tools', items: tools.filter((t) => t.category === 'harvest') },
+	{ id: 'melee', title: 'Melee weapons and the shield', items: tools.filter((t) => t.category === 'melee') },
+	{ id: 'ranged', title: 'Bows, crossbow and ammo', items: tools.filter((t) => t.category === 'ranged') },
+];
+const headings = [...groups.map((g) => ({ depth: 2, slug: g.id, text: g.title })), { depth: 2, slug: 'parts', text: 'What each part costs' }, { depth: 2, slug: 'mining-level', text: 'Mining levels' }, { depth: 2, slug: 'changing', text: 'Changing a part' }, { depth: 2, slug: 'repair', text: 'Repairing' }];
+---
+<StarlightPage frontmatter={{ title: 'Tools and weapons', description: `The ${meta.counts.tools} Forgeweave tool shapes, their parts, where each one is built and what it does.` }} headings={headings}>
+	<p>
+		There are {meta.counts.tools} shapes, plus arrows and shuriken. Every one is put together from parts, and you choose the material of each part.
+		Small ones are built at the Tool Station, large ones only at the Tool Forge. A tool with no durability left is broken but never destroyed: repair it and carry on.
+	</p>
+	{groups.map((g) => <>
+		<h2 id={g.id}>{g.title}</h2>
+		<div class="cards not-content">{g.items.map((t) => (
+			<a class="plate" href={url(`/tools/${t.id}/`)}><Icon src={t.icon} size={48} /><span><b>{t.name}</b><small>{t.innate?.name ?? (t.id === 'arrow' ? 'Ammo for every bow' : 'Shoots every arrow')}, {t.station === 'tool_forge' ? 'Tool Forge' : 'Tool Station'}</small></span></a>
+		))}</div>
+	</>)}
+	<h2 id="parts">What each part costs</h2>
+	<p>Costs are in ingots, the same for carving and for casting. A plank, a cobblestone or a diamond is worth one ingot too.</p>
+	<div class="cards parts not-content">{parts.filter((p) => p.kind !== 'plating' && p.kind !== 'maille').map((p) => (
+		<div class="part"><Icon src={p.icon} size={32} /><span>{p.name}{p.castOnly && <small> cast only</small>}</span><b>{p.cost}</b></div>
+	))}</div>
+	<h2 id="mining-level">Mining levels</h2>
+	<BookText id="materials.mining_ladder" take={1} />
+	<div class="table-wrap stack"><table class="data"><thead><tr><th>Level</th><th>How to reach it</th></tr></thead>
+		<tbody>{meta.tiers.map((t) => <tr><td class="name-col"><b>{t.name}</b></td><td class="full">{t.note}</td></tr>)}</tbody></table></div>
+	<h2 id="changing">Changing a part</h2>
+	<BookText id="intro.part_exchange" />
+	<h2 id="repair">Repairing</h2>
+	<BookText id="intro.repairing" />
+	<p>Every tool also earns levels as you use it. {levels.areaTools.join(', ')} cost {levels.area} times as much per level. See <a href={url('/levels/')}>Levels</a>.</p>
+</StarlightPage>
+<style>
+	.parts { grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); gap: 0.5rem; }
+	.part { display: flex; align-items: center; gap: 0.6rem; background: var(--fw-panel); border: 1px solid var(--fw-line); padding: 0.35rem 0.7rem; font-size: var(--sl-text-sm); }
+	.part span { flex: 1; }
+	.part b { color: var(--fw-glow); }
+	small { color: var(--sl-color-gray-3); }
+</style>

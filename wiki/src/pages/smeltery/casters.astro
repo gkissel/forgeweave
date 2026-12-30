@@ -1,0 +1,31 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import BookText from '../../components/BookText.astro';
+import Recipe from '../../components/Recipe.astro';
+const docs = 'https://github.com/gkissel/forgeweave/blob/master/docs';
+const headings = [['work', 'How a Caster works'], ['casts', 'Casts and orders'], ['alloy', 'Alloy Caster'], ['hub', 'Caster Hub'], ['networks', 'Storage networks'], ['stops', 'When it stops']].map(([slug, text]) => ({ depth: 2, slug: slug!, text: text! }));
+---
+<StarlightPage frontmatter={{ title: 'Casters', description: 'The Seared Caster, the Alloy Caster and the Caster Hub: melting and casting without a faucet, and orders from storage networks.' }} headings={headings}>
+	<BookText id="smeltery.caster" />
+	<div class="recipes"><Recipe id="seared_caster" /><Recipe id="alloy_caster" /><Recipe id="caster_hub" /></div>
+	<h2 id="work">How a Caster works</h2>
+	<BookText id="smeltery.caster_working" />
+	<h2 id="casts">Casts and orders</h2>
+	<BookText id="smeltery.caster_casts" />
+	<h2 id="alloy">Alloy Caster</h2>
+	<BookText id="smeltery.alloy_caster" />
+	<h2 id="hub">Caster Hub</h2>
+	<BookText id="smeltery.caster_hub" />
+	<h2 id="networks">Storage networks</h2>
+	<h3>Applied Energistics 2</h3>
+	<BookText id="smeltery.caster_networks" />
+	<h3>Refined Storage</h3>
+	<p class="where"><span class="chip">1.21.1</span> <span class="chip">26.1.2</span></p>
+	<BookText id="smeltery.caster_refined_storage" />
+	<h3>Super Cool Calculator</h3>
+	<p class="where"><span class="chip">1.21.1</span> <span class="chip">26.1.2</span></p>
+	<BookText id="smeltery.caster_network" />
+	<p>Full setup guides: <a href={`${docs}/autocrafting.md`}>Applied Energistics 2 and Refined Storage</a>, <a href={`${docs}/super-cool-calculator.md`}>Super Cool Calculator</a>.</p>
+	<h2 id="stops">When it stops</h2>
+	<BookText id="smeltery.caster_stops" />
+</StarlightPage>

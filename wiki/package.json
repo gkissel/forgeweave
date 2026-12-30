@@ -1,0 +1,24 @@
+{
+  "name": "forgeweave-wiki",
+  "private": true,
+  "type": "module",
+  "version": "0.0.0",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "tags": "node scripts/fetch-tags.mjs",
+    "extract": "node scripts/extract.mjs",
+    "dev": "node scripts/extract.mjs && astro dev",
+    "build": "node scripts/extract.mjs && astro build && node scripts/check.mjs",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "7.4.0",
+    "@astrojs/starlight": "0.43.4",
+    "@fontsource/jersey-20": "5.2.7",
+    "astro": "7.5.3",
+    "sharp": "0.35.6"
+  },
+  "packageManager": "pnpm@12.11.2+sha512.25a51652a196785af5f28bda6dfe8dc582ebefa4ac1d180221ce1390231c5fb76637822ea4b6e4633ce74acdcb0a77f725af11bad38177fdeddaee818a955cb9"
+}

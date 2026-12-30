@@ -1,0 +1,27 @@
+---
+title: Fabric beta
+description: What the Fabric beta of Forgeweave needs, which Minecraft versions it is out for and what it does not have yet.
+---
+
+import Table from '../../components/Table.astro';
+import { meta } from '../../lib/data';
+
+Forgeweave is made for NeoForge. The Fabric version is a beta: back up your world before you add it, and report what breaks on [GitHub](https://github.com/gkissel/forgeweave/issues).
+
+## What you need
+
+Fabric Loader and [Fabric API](https://modrinth.com/mod/fabric-api). Without Fabric API the game does not start with the mod. [Mod Menu](https://modrinth.com/mod/modmenu) is optional and opens the config screen.
+
+<Table stack={false} head={['Minecraft', 'Forgeweave', 'Fabric Loader', 'Fabric API']} rows={meta.fabric.map((v) => [v.mc, v.mod, `${v.loader} or newer`, `${v.api.split('+')[0]} or newer`])} />
+
+[Get the Fabric files on Modrinth](https://modrinth.com/mod/forgeweave/versions?l=fabric).
+
+## What is different
+
+- It has the content of Forgeweave {meta.fabric[0].mod.split('-')[0]}. This wiki describes {meta.versions[0].mod}, so diamond tools, wood and stone armor and levels on arrows are here but not in the beta yet.
+- Materials and features of mods that have no Fabric version are not there, such as those of Mekanism, Create or Applied Energistics 2.
+- There are no Ponder scenes.
+- A datapack cannot change where our ores generate.
+- Computers from CC:Tweaked can control the smeltery but cannot move fluids in or out of our tanks.
+
+Items and saved data have the same ids as on NeoForge.
