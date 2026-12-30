@@ -256,7 +256,7 @@ public class TridentGameTests {
 
     // ------------------------------------------------------------------------------- XP
 
-    /** With two tridents just alike, the one that flew gets the XP and the one in the hand gets none. */
+    /** With another trident just like it in the hand, the one that flew gets the XP. */
     @GameTest(template = "empty")
     public static void theThrownTwinEarnsTheXp(GameTestHelper helper) {
         ServerPlayer player = holder(helper);
@@ -337,7 +337,7 @@ public class TridentGameTests {
         helper.succeed();
     }
 
-    // ------------------------------------------------------------------------------- never lost, never twice
+    // ------------------------------------------------------------------------------- where it goes
 
     /** Loyalty flies it back from where it landed. A full inventory keeps it out until there is room. */
     @GameTest(template = "empty", timeoutTicks = 200)
@@ -499,9 +499,9 @@ public class TridentGameTests {
         helper.succeed();
     }
 
-    /** Thrown in creative it never left the hand, so the one in the world can never become a second item. */
+    /** Thrown in creative it never left the hand, so the one in the world only goes away. */
     @GameTest(template = "empty")
-    public static void aCreativeThrowMakesNoSecondTrident(GameTestHelper helper) {
+    public static void aCreativeThrowIsSettledAtATouch(GameTestHelper helper) {
         ServerPlayer player = holder(helper);
         loyal(helper, player.getMainHandItem(), 1);
         player.setGameMode(GameType.CREATIVE);
@@ -510,7 +510,7 @@ public class TridentGameTests {
         player.setGameMode(GameType.SURVIVAL);
         thrown.setNoPhysics(true);
         thrown.playerTouch(player);
-        helper.assertTrue(thrown.isRemoved() && tridents(player) == 1, "the copy must vanish at the thrower's touch");
+        helper.assertTrue(thrown.isRemoved() && tridents(player) == 1, "the thrown one must go at the thrower's touch");
         helper.succeed();
     }
 
@@ -527,7 +527,7 @@ public class TridentGameTests {
         helper.succeed();
     }
 
-    /** Sent back by a battlesign and lost over the edge, it is still its thrower's, and goes home to them. */
+    /** Sent back by a battlesign and over the edge, it is still its thrower's, and goes home to them. */
     @GameTest(template = "empty", timeoutTicks = 400)
     public static void aReflectedOneComesHomeFromTheVoid(GameTestHelper helper) {
         ServerPlayer player = holder(helper);
@@ -596,16 +596,16 @@ public class TridentGameTests {
         helper.succeed();
     }
 
-    /** A mod that cancels the drop because it has the item already leaves no second trident behind. */
+    /** A mod that cancels the drop because it took the item itself ends the flight. */
     @GameTest(template = "empty")
-    public static void aDropAnotherModTookLeavesNoSecondTrident(GameTestHelper helper) {
+    public static void aDropAnotherModTookIsSettled(GameTestHelper helper) {
         assertDoneOnceTaken(helper, Entity::discard);
         helper.succeed();
     }
 
     /** The same for a mod that only takes the stack out and lets the empty item be. */
     @GameTest(template = "empty")
-    public static void aDropAnotherModEmptiedLeavesNoSecondTrident(GameTestHelper helper) {
+    public static void aDropAnotherModEmptiedIsSettled(GameTestHelper helper) {
         assertDoneOnceTaken(helper, item -> item.setItem(ItemStack.EMPTY));
         helper.succeed();
     }
@@ -627,7 +627,7 @@ public class TridentGameTests {
         } finally {
             NeoForge.EVENT_BUS.unregister(take);
         }
-        helper.assertTrue(thrown.isRemoved(), "the thrown trident must be gone with its item");
+        helper.assertTrue(thrown.isRemoved(), "the flight must be over once the item is taken");
     }
 
     // ------------------------------------------------------------------------------- Loyalty and the station

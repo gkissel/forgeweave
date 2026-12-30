@@ -51,7 +51,7 @@ import dev.gkissel.forgeweave.tool.DamageXpLedger;
  * <p>A {@link ThrownTrident} because everything that knows vanilla's trident then knows this: Loyalty's
  * flight home, the battlesign's reflect ({@link ProjectileReflect}) and other mods.
  *
- * <h2>The tool is never lost and never there twice</h2>
+ * <h2>Where the tool goes</h2>
  *
  * <ul>
  *   <li>{@link #launch} takes the stack out of the hand before the entity joins the level, and puts it
@@ -289,7 +289,7 @@ public class ThrownToolEntity extends ThrownTrident {
             Entity owner = getOwner();
             if (owner != null && (!owner.isAlive() || owner.isSpectator())) {
                 dropAsItem();
-                return; // Vanilla's own tick would drop a second one.
+                return; // Vanilla's own tick handles this too.
             }
         }
         if (isNoPhysics() && getOwner() == null) {
@@ -321,8 +321,7 @@ public class ThrownToolEntity extends ThrownTrident {
      * With no ground there either, thrown in mid-air above the void, the item stays up.
      *
      * <p>It tries once. If a mod turns the item away, the thrown tool goes to that place itself and waits to
-     * be picked up. A mod that took the item for itself has removed or emptied it, and then the thrown tool is
-     * done.
+     * be picked up. A mod that took the item for itself has removed or emptied it, and then the flight is over.
      */
     private void dropAsItem() {
         if (isRemoved()) {
@@ -382,7 +381,7 @@ public class ThrownToolEntity extends ThrownTrident {
 
     /**
      * Checks for room first, because {@code Inventory#add} takes an item from a creative player with none.
-     * One thrown in creative was never out of the inventory, so it only ever vanishes.
+     * One thrown in creative is only a picture of the one still in the inventory, and goes away.
      */
     @Override
     protected boolean tryPickup(Player player) {
