@@ -2,13 +2,21 @@ package dev.gkissel.forgeweave.material;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import com.google.gson.JsonElement;
 import com.mojang.datafixers.util.Either;
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+import com.mojang.serialization.DynamicOps;
+import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.MapLike;
+import com.mojang.serialization.RecordBuilder;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import dev.gkissel.forgeweave.Forgeweave;
@@ -25,6 +33,8 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Block;
+
+import org.slf4j.Logger;
 
 /**
  * A material a {@code Part} can be made from, defined entirely in datapack JSON under
@@ -359,7 +369,8 @@ public record Material(
      * <p>Only {@code head}, {@code shaft} (issue #626: bone re-scopes {@code splitting} to its
      * arrow shafts, {@code TinkerMaterials:272}), {@code projectile} (issue #653), {@code armor}
      * (issue #676) and {@code fletching} (issue #1485: phantom membrane and wool make other parts too,
-     * and Featherglide and Leafsprung only work on an arrow) exist as scopes so far, plus {@code shield},
+     * and Featherglide and Leafsprung only work on an arrow) and {@code handle} (murkiron: Duskgrasp and
+     * Dusksnare come from the handle, issues #884 and #886) exist as scopes so far, plus {@code shield},
      * which is no part kind and has {@link #forShield}, because those are
      * the only ones Forgeweave's materials use; ponytail: the remaining {@link PartItem.Kind}s --
      * including issue #392's {@code BOW}/{@code BOWSTRING}, which fall back to {@code general} exactly
@@ -372,9 +383,11 @@ public record Material(
      */
     public record Traits(List<ResourceLocation> general, List<ResourceLocation> head,
             List<ResourceLocation> shaft, List<ResourceLocation> projectile, List<ResourceLocation> armor,
-            List<ResourceLocation> fletching, List<ResourceLocation> shield) {
+            List<ResourceLocation> fletching, List<ResourceLocation> shield, List<ResourceLocation> handle) {
 
-        public static final Codec<Traits> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+        private static final Logger LOGGER = LogUtils.getLogger();
+
+        private static final MapCodec<Traits> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 ResourceLocation.CODEC.listOf().optionalFieldOf("general", List.of()).forGetter(Traits::general),
                 ResourceLocation.CODEC.listOf().optionalFieldOf("head", List.of()).forGetter(Traits::head),
                 ResourceLocation.CODEC.listOf().optionalFieldOf("shaft", List.of()).forGetter(Traits::shaft),
@@ -382,8 +395,47 @@ public record Material(
                         .forGetter(Traits::projectile),
                 ResourceLocation.CODEC.listOf().optionalFieldOf("armor", List.of()).forGetter(Traits::armor),
                 ResourceLocation.CODEC.listOf().optionalFieldOf("fletching", List.of()).forGetter(Traits::fletching),
-                ResourceLocation.CODEC.listOf().optionalFieldOf("shield", List.of()).forGetter(Traits::shield))
+                ResourceLocation.CODEC.listOf().optionalFieldOf("shield", List.of()).forGetter(Traits::shield),
+                ResourceLocation.CODEC.listOf().optionalFieldOf("handle", List.of()).forGetter(Traits::handle))
                 .apply(instance, Traits::new));
+
+        /** The list names a {@code traits} object can hold. Any other key is not read. */
+        static final Set<String> KEYS = MAP_CODEC.keys(JsonOps.INSTANCE).map(JsonElement::getAsString)
+                .collect(Collectors.toUnmodifiableSet());
+
+        /**
+         * Logs a warning when the object has a key that is not in {@link #KEYS}. A plain codec drops one
+         * without a word, and the traits under it never reach a tool. The material still loads.
+         */
+        public static final Codec<Traits> CODEC = MAP_CODEC.mapResult(new MapCodec.ResultFunction<Traits>() {
+            @Override
+            public <T> DataResult<Traits> apply(DynamicOps<T> ops, MapLike<T> input, DataResult<Traits> result) {
+                List<String> unread = unreadKeys(ops, input);
+                if (!unread.isEmpty()) {
+                    LOGGER.warn("Ignoring unknown trait lists {} in a material's traits {}. The known ones are {}",
+                            unread, result.result().map(Traits::all).orElse(List.of()), KEYS);
+                }
+                return result;
+            }
+
+            @Override
+            public <T> RecordBuilder<T> coApply(DynamicOps<T> ops, Traits input, RecordBuilder<T> builder) {
+                return builder;
+            }
+        }).codec();
+
+        /** The keys of {@code input} that no trait list has, in file order. */
+        static <T> List<String> unreadKeys(DynamicOps<T> ops, MapLike<T> input) {
+            return input.entries().flatMap(entry -> ops.getStringValue(entry.getFirst()).result().stream())
+                    .filter(key -> !KEYS.contains(key)).toList();
+        }
+
+        /** No handle list, which is every material but murkiron. */
+        public Traits(List<ResourceLocation> general, List<ResourceLocation> head,
+                List<ResourceLocation> shaft, List<ResourceLocation> projectile, List<ResourceLocation> armor,
+                List<ResourceLocation> fletching, List<ResourceLocation> shield) {
+            this(general, head, shaft, projectile, armor, fletching, shield, List.of());
+        }
 
         /** No shield list, which is every material but magma slime. */
         public Traits(List<ResourceLocation> general, List<ResourceLocation> head,
@@ -429,6 +481,9 @@ public record Material(
             if (kind == PartItem.Kind.HEAD && !head.isEmpty()) {
                 return head;
             }
+            if (kind == PartItem.Kind.HANDLE && !handle.isEmpty()) {
+                return handle;
+            }
             if (kind == PartItem.Kind.SHAFT && !shaft.isEmpty()) {
                 return shaft;
             }
@@ -455,7 +510,8 @@ public record Material(
 
         /** Every trait id this material can grant through any part, de-duplicated. */
         public List<ResourceLocation> all() {
-            return Stream.of(general, head, shaft, projectile, armor, fletching, shield).flatMap(List::stream).distinct().toList();
+            return Stream.of(general, head, shaft, projectile, armor, fletching, shield, handle).flatMap(List::stream)
+                    .distinct().toList();
         }
     }
 
