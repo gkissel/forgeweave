@@ -370,6 +370,14 @@ public class ToolItem extends Item {
         return false;
     }
 
+    /**
+     * Durability one {@code item} gives back at the station whatever the tool is made of, 0 for none. An
+     * item that also belongs to one of the tool's repair materials repairs as that instead.
+     */
+    public int fixedRepair(ItemStack item) {
+        return 0;
+    }
+
     /** Which extra blocks a break with this tool takes along -- see {@link AoeHarvest#onBlockBreak}. */
     public AoeHarvest.Shape aoeShape() {
         return aoeShape;
