@@ -29,7 +29,7 @@ All part, assembly, and repair recipes are visible in JEI.
 | Parts (5) | pickaxe head, shovel head, axe head, tool binding, tool handle |
 | Blocks (6) | Part Builder, Tool Station, Crafting Station, Stencil Table, Pattern Chest, Part Chest |
 | Items | blank pattern + 5 part patterns + per-material shards |
-| UI (4) | Part Builder GUI, Tool Station GUI, Crafting Station GUI (each with an attached-chest side panel), Stencil Table GUI (pattern selection) |
+| UI (4) | Part Builder GUI and Crafting Station GUI (each with an attached-chest side panel), Tool Station GUI (no side panel, as in 1.12: maintainer decision, 2026-12-30), Stencil Table GUI (pattern selection) |
 | Config | `allowVanillaEnchanting` (default `false`) |
 | Recipes | vanilla-table recipes for blocks/patterns; part, assembly, and repair recipes in-station |
 
@@ -1350,6 +1350,18 @@ A seared block can keep the look of a smeltery tier, so a player can build with 
 - **One vanilla mixin.** `StonecutterMenuMixin` makes the stonecutter start over when a block is swapped for the same one in another look. Vanilla only compares items there, and NeoForge has no event for it.
 
 A new look costs 1,075 block states and one recipe file.
+
+### Switching off replaced vanilla gear ([#1855](https://github.com/gkissel/forgeweave/issues/1855), 2026-12-30)
+
+`content.disableReplacedGear`, off by default, makes vanilla gear that Forgeweave replaces do nothing for players. 1.12 has nothing like it. The maintainer approved the option and its list of items on 2026-12-30.
+
+- **The holder decides, not the item.** Nothing is written to a stack and no item changes, so mobs keep their gear and an item is as it was once the option is off. The code hands the game an empty hand at the places where it reads a player's tool (`tool.ReplacedGear`).
+- **What counts is a tag**, `forgeweave:replaced_gear`, with one subgroup for each of the four content families. It lists 58 vanilla items one by one, because `#minecraft:pickaxes` and the like also hold our tools.
+- **A family that is off gives its vanilla gear back.** The classic preset has no armor, so vanilla armor works under it. The preset leaves the option itself alone: it is off unless a pack asks for it.
+- **Fake players are left alone** unless `content.replacedGearFakePlayers` is on, so machines keep working.
+- **Armor is never lost.** A worn piece goes to a free slot, else on the ground for its owner alone and without the 5 minute limit. For a player in creative with a full inventory it waits in its slot, without its armor points and enchantments, because creative deletes what it cannot pick up. That holds for armor worn before the option came on as well.
+- **The server tells its clients**, on joining and after each change. NeoForge sends a changed config only to players who join later, and their mining would show another speed than the server's.
+- **Recipes and loot are the pack's.** The wiki has the page.
 
 ### Non-goals for M8
 

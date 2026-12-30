@@ -78,7 +78,9 @@ public final class ToolArt {
             // #1261: the shield is Forgeweave's own shape, drawn for it.
             "shield_handle", "shield_head", "shield_binding",
             // #1261, scripts/generate_halberd_art.py
-            "halberd_handle", "halberd_head", "halberd_head2", "halberd_binding");
+            "halberd_handle", "halberd_head", "halberd_head2", "halberd_binding",
+            // #1326, scripts/generate_trident_art.py
+            "trident_handle", "trident_head", "trident_head2", "trident_head3");
 
     /**
      * Back-to-front drawing order of the roles; see the class javadoc. The arrow's three (#653)
@@ -228,6 +230,7 @@ public final class ToolArt {
             Map.entry("shovel", "head"),
             Map.entry("shield", "head"), // #1261
             Map.entry("spear", "head"),
+            Map.entry("trident", "head"),
             Map.entry("vein_hammer", "head"),
             Map.entry("warmace", "head"),
             Map.entry("halberd", "head"),

@@ -18,10 +18,8 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.block.CraftingStationBlockEntity;
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
-import dev.gkissel.forgeweave.block.ToolStationBlockEntity;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 import dev.gkissel.forgeweave.menu.CraftingStationMenu;
-import dev.gkissel.forgeweave.menu.ToolStationMenu;
 
 /**
  * Covers parity audit T74 (issue #505): upstream 1.12's {@code ContainerCraftingStation} excludes any
@@ -53,25 +51,6 @@ public class SideInventoryStationGroupGameTests {
         helper.assertTrue(menu.sideInventorySlotCount == 0,
                 "a Pattern Chest that is part of the station's own workshop group should get a tab, not a side "
                         + "panel too, expected 0 side-inventory slots, got " + menu.sideInventorySlotCount);
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty")
-    public static void patternChestInTheSameStationGroupIsNotAToolStationSideInventory(GameTestHelper helper) {
-        BlockPos chestPos = STATION_POS.east();
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-
-        helper.setBlock(chestPos, ForgeweaveBlocks.PATTERN_CHEST.get());
-        helper.setBlock(STATION_POS, ForgeweaveBlocks.TOOL_STATION.get());
-
-        ToolStationBlockEntity blockEntity = helper.getBlockEntity(STATION_POS);
-        ToolStationMenu menu = new ToolStationMenu(0, player.getInventory(), blockEntity.container(),
-                ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(STATION_POS)),
-                blockEntity.findSideInventory(), blockEntity.isForge());
-
-        helper.assertTrue(menu.sideInventorySlotCount == 0,
-                "a Pattern Chest that is part of the station's own workshop group should not be the Tool "
-                        + "Station's side panel either, expected 0 side-inventory slots, got " + menu.sideInventorySlotCount);
         helper.succeed();
     }
 

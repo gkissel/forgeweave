@@ -14,6 +14,7 @@ import net.minecraft.world.item.ItemStack;
 
 import dev.gkissel.forgeweave.item.PartItem;
 import dev.gkissel.forgeweave.item.ToolItem;
+import dev.gkissel.forgeweave.tool.ToolConstants;
 
 /**
  * The Tool Station's selectable tabs and the slot arrangement each one puts the input slots in --
@@ -286,6 +287,8 @@ public final class ToolStationTabs {
             build(ForgeweaveItems.TOOL_GLAIVE, at(-18, 18), at(20, -20), at(0, 0)),
             // #1261. Forgeweave's own shape too: the warmace's diagonal, shaft down-left, blade up-right.
             build(ForgeweaveItems.TOOL_SPEAR, at(-18, 18), at(20, -20), at(0, 0)),
+            // #1326: laid out like its art, handle down-left and a blade in each prong's place.
+            build(ForgeweaveItems.TOOL_TRIDENT, at(-18, 18), at(16, -18), at(-8, -18), at(18, 8)),
             // #158. Positions are upstream's own MeleeClientProxy#registerToolBuildInfo layout
             // verbatim (NOTICE.md), listed here in ToolConstants#CLEAVER's own part order -- handle,
             // blade, plate, second rod -- which is also upstream's own registration order.
@@ -399,6 +402,19 @@ public final class ToolStationTabs {
             }
         }
         return List.copyOf(indices);
+    }
+
+    /**
+     * Whether a page of the selection grid must not end between two neighbouring tabs: the armor tabs
+     * stay together, and so do the ranged weapons.
+     */
+    public static boolean onOnePage(Tab one, Tab next) {
+        if (one.isRepair() || next.isRepair()) {
+            return false;
+        }
+        ToolConstants.Category category = one.entry().constants().category();
+        return category == next.entry().constants().category()
+                && (category == ToolConstants.Category.ARMOR || category == ToolConstants.Category.RANGED);
     }
 
     /**

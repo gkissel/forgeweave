@@ -21,6 +21,7 @@ import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
 import dev.gkissel.forgeweave.entity.ArrowEntity;
 import dev.gkissel.forgeweave.entity.ShurikenEntity;
+import dev.gkissel.forgeweave.entity.ThrownToolEntity;
 import dev.gkissel.forgeweave.item.ToolItem;
 
 /**
@@ -73,12 +74,24 @@ public final class ProjectileReflect {
         if (!(event.getEntity() instanceof ThrownTrident trident) || !trident.getPersistentData().getBoolean(LANDED)) {
             return;
         }
+        returnToThrower(trident);
+    }
+
+    /** Makes a reflected {@code trident} its thrower's again. Does nothing to one that was never reflected. */
+    public static void returnToThrower(ThrownTrident trident) {
         CompoundTag data = trident.getPersistentData();
-        // By UUID, not setOwner: an offline thrower leaves it ownerless, as in vanilla.
-        trident.ownerUUID = data.getUUID(THROWER);
-        trident.cachedOwner = null;
+        if (data.hasUUID(THROWER)) {
+            // By UUID, not setOwner: an offline thrower leaves it ownerless, as in vanilla.
+            trident.ownerUUID = data.getUUID(THROWER);
+            trident.cachedOwner = null;
+        }
         data.remove(THROWER);
         data.remove(LANDED);
+    }
+
+    /** Whether a battlesign sent {@code projectile} back, so that what it hits now is not its thrower's doing. */
+    public static boolean isReflected(Entity projectile) {
+        return projectile.getPersistentData().hasUUID(THROWER);
     }
 
     /** Takes the hit over and sends {@code arrow} back if it struck a raised battlesign it faced. */
@@ -149,6 +162,9 @@ public final class ProjectileReflect {
      */
     private static float damageOf(AbstractArrow arrow, ServerLevel level, LivingEntity target, DamageSource source) {
         ItemStack weapon = arrow.getWeaponItem();
+        if (arrow instanceof ThrownToolEntity thrown) {
+            return thrown.damageAgainst(level, target, source);
+        }
         if (arrow instanceof ThrownTrident) {
             return EnchantmentHelper.modifyDamage(level, weapon, target, source, TRIDENT_DAMAGE);
         }

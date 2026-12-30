@@ -1,21 +1,58 @@
 package dev.gkissel.forgeweave.mixin;
 
+import java.util.function.BiConsumer;
+
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import dev.gkissel.forgeweave.tool.ReplacedGear;
 import dev.gkissel.forgeweave.trait.ForgeweaveTraits;
 
 /**
- * The way in for {@code Trait#harmfulEffectCut}: NeoForge's effect events cannot replace the effect. It changes
- * the argument at the head of the method and takes no instruction from another mod.
+ * What {@link ReplacedGear} takes from a held item in code that players share with mobs, and the way in for
+ * {@code Trait#harmfulEffectCut}: NeoForge's effect events cannot replace the effect. That one changes the
+ * argument at the head of the method and takes no instruction from another mod.
  */
 @Mixin(LivingEntity.class)
 abstract class LivingEntityMixin {
+
+    /** The second call adds the new item's modifiers: damage, attack speed, Efficiency. The first removes the old one's. */
+    @WrapOperation(method = "collectEquipmentChanges", at = @At(value = "INVOKE", ordinal = 1,
+            target = "Lnet/minecraft/world/item/ItemStack;forEachModifier(Lnet/minecraft/world/entity/EquipmentSlot;Ljava/util/function/BiConsumer;)V"))
+    private void forgeweave$noModifiersFromReplacedGear(ItemStack stack, EquipmentSlot slot, BiConsumer<?, ?> add, Operation<Void> original) {
+        if (!ReplacedGear.blocks((LivingEntity) (Object) this, stack)) {
+            original.call(stack, slot, add);
+        }
+    }
+
+    /** For mods that start the use themselves. The game's own way in is {@code ItemStack#use}. */
+    @Inject(method = "startUsingItem", at = @At("HEAD"), cancellable = true)
+    private void forgeweave$replacedGearIsNotUsed(InteractionHand hand, CallbackInfo callback) {
+        LivingEntity self = (LivingEntity) (Object) this;
+        if (ReplacedGear.blocks(self, self.getItemInHand(hand))) {
+            callback.cancel();
+        }
+    }
+
+    @ModifyReturnValue(method = "canDisableShield", at = @At("RETURN"))
+    private boolean forgeweave$replacedAxeLeavesShieldsUp(boolean disables) {
+        LivingEntity self = (LivingEntity) (Object) this;
+        return disables && !ReplacedGear.blocks(self, self.getMainHandItem());
+    }
 
     @ModifyVariable(method = "addEffect(Lnet/minecraft/world/effect/MobEffectInstance;Lnet/minecraft/world/entity/Entity;)Z",
             at = @At("HEAD"), argsOnly = true)

@@ -22,6 +22,10 @@ SELECTED = {
 OUTPUT = ROOT / "src/main/resources/assets/forgeweave/textures/material_finishes"
 PLATE = ("helmet", "chestplate", "leggings", "boots")
 ARMOR = {*PLATE, *(f"heavy_{piece}" for piece in PLATE)}
+# How far the brightest pixel of a trident's prong goes to white.
+HONED = 0.6
+# How much of a finish's pattern a trident loses.
+CALMED = 0.75
 DRAW_TOOLS = {"shortbow", "longbow", "crossbow"}
 
 
@@ -45,6 +49,34 @@ def part_sprite(part):
     raise FileNotFoundError(part)
 
 
+def calm(image, source):
+    """The finish with most of its pattern taken out (issue #1326): a trident's shaft is 1 pixel wide in the hand,
+    where a full pattern turns into stripes. Pixels of one grey in the source move toward their average."""
+    groups = {}
+    for x in range(image.width):
+        for y in range(image.height):
+            if source.getpixel((x, y))[3]:
+                groups.setdefault(source.getpixel((x, y)), []).append((x, y))
+    calmed = image.copy()
+    for cells in groups.values():
+        colors = [image.getpixel(cell) for cell in cells]
+        average = [sum(color[i] for color in colors) / len(colors) for i in range(3)]
+        for cell, color in zip(cells, colors):
+            calmed.putpixel(cell, (*(round(c + (a - c) * CALMED) for c, a in zip(color, average)), color[3]))
+    return calmed
+
+
+def hone(image):
+    """The trident's prongs are paler than their material (issue #1326), the lighter the pixel the more."""
+    honed = image.copy()
+    for x in range(image.width):
+        for y in range(image.height):
+            red, green, blue, alpha = image.getpixel((x, y))
+            share = HONED * (max(red, green, blue) / 255) ** 2
+            honed.putpixel((x, y), (*(round(c + (255 - c) * share) for c in (red, green, blue)), alpha))
+    return honed
+
+
 def draw_sprite(tool, layer, stage):
     staged = layer.startswith("string") or (layer.startswith("limb") and stage >= 2)
     return sprite("Forged", tool, f"{layer}_draw{stage}" if staged else layer)
@@ -63,7 +95,13 @@ def main():
             for layer in layers[tool]:
                 target = OUTPUT / tool / material / f"{layer}.png"
                 target.parent.mkdir(parents=True, exist_ok=True)
-                render(sprite("Forged", tool, layer), material, family, variant).save(target)
+                source = sprite("Forged", tool, layer)
+                finished = render(source, material, family, variant)
+                if tool == "trident":
+                    finished = calm(finished, source)
+                    if layer.startswith("head"):
+                        finished = hone(finished)
+                finished.save(target)
                 expected.add(target)
                 if tool in DRAW_TOOLS:
                     for stage in (1, 2, 3):
