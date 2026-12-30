@@ -1,11 +1,14 @@
 package dev.gkissel.forgeweave.gametest;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.Fluids;
 
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -19,6 +22,7 @@ import dev.gkissel.forgeweave.block.SearedFurnaceBlockEntity;
 import dev.gkissel.forgeweave.block.SearedTankBlockEntity;
 import dev.gkissel.forgeweave.block.SmelteryControllerBlock;
 import dev.gkissel.forgeweave.block.SmelteryControllerBlockEntity;
+import dev.gkissel.forgeweave.fluid.ForgeweaveFluids;
 
 /** {@link SmelteryControllerBlock#HEATING}: a formed core and furnace only burn while they pay for heat. */
 @GameTestHolder(Forgeweave.MODID)
@@ -66,6 +70,89 @@ public class CoreFireGameTests {
                 .thenExecute(() -> core.insertForMelting(new ItemStack(Items.RAW_COPPER)))
                 .thenWaitUntil(() -> assertHeating(helper, core, true))
                 .thenWaitUntil(() -> assertHeating(helper, core, false))
+                .thenSucceed();
+    }
+
+    /** The fire is no signal: a smeltery or furnace that starts and stops must not set off the observers beside it. */
+    @GameTest(template = "smeltery", timeoutTicks = 1200)
+    public static void noObserverSeesTheCoresFire(GameTestHelper helper) {
+        SmelteryGameTests.buildWalls(helper, 1, 1, 2);
+        fillWithLava(helper);
+        SmelteryGameTests.placeCore(helper, ForgeweaveBlocks.STANDARD_CORE.get());
+        SmelteryControllerBlockEntity core = helper.getBlockEntity(CORE);
+        noObserverSeesTheFire(helper, () -> core.insertForMelting(new ItemStack(Items.RAW_COPPER)));
+    }
+
+    @GameTest(template = "smeltery", timeoutTicks = 1200)
+    public static void noObserverSeesTheFurnacesFire(GameTestHelper helper) {
+        SearedFurnaceBlockEntity furnace = SearedFurnaceGameTests.lavaFuelledFurnace(helper);
+        noObserverSeesTheFire(helper, () -> furnace.container().setItem(0, new ItemStack(Items.COBBLESTONE)));
+    }
+
+    /** An observer under the core, at floor level, where a smeltery and a furnace take any block. */
+    private static void noObserverSeesTheFire(GameTestHelper helper, Runnable start) {
+        BlockPos watcher = CORE.below();
+        helper.setBlock(watcher, Blocks.OBSERVER.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
+        BlockPos at = helper.absolutePos(watcher);
+        boolean[] seen = new boolean[1];
+        boolean[] watching = new boolean[1];
+        helper.onEachTick(() -> seen[0] |= watching[0] && (helper.getLevel().getBlockTicks().hasScheduledTick(at, Blocks.OBSERVER)
+                || helper.getBlockState(watcher).getValue(BlockStateProperties.POWERED)));
+        helper.startSequence()
+                .thenIdle(20)
+                .thenExecute(() -> watching[0] = true)
+                .thenExecute(start)
+                .thenWaitUntil(() -> helper.assertBlockProperty(CORE, SmelteryControllerBlock.HEATING, true))
+                .thenExecute(() -> helper.assertBlockProperty(CORE, SmelteryControllerBlock.ACTIVE, true))
+                .thenWaitUntil(() -> helper.assertBlockProperty(CORE, SmelteryControllerBlock.HEATING, false))
+                .thenIdle(5)
+                .thenExecute(() -> helper.assertFalse(seen[0], "an observer saw the fire go on or off"))
+                .thenExecute(() -> helper.setBlock(CORE, helper.getBlockState(CORE).setValue(SmelteryControllerBlock.ACTIVE, false)))
+                .thenExecute(() -> helper.assertTrue(helper.getLevel().getBlockTicks().hasScheduledTick(at, Blocks.OBSERVER),
+                        "an observer sees any other change, or this test proves nothing"))
+                .thenSucceed();
+    }
+
+    /** The last of the hot fuel burns blue to the end, though nothing hot is left in the tank by then. */
+    @GameTest(template = "smeltery", timeoutTicks = 2400)
+    public static void aBlueFireThatRunsOutOfFuelEndsBlue(GameTestHelper helper) {
+        SmelteryGameTests.buildWalls(helper, 1, 1, 2);
+        helper.<SearedTankBlockEntity>getBlockEntity(SmelteryGameTests.TANK_POS).tank()
+                .fill(new FluidStack(ForgeweaveFluids.MOLTEN_MAGMA.still().get(), 5), IFluidHandler.FluidAction.EXECUTE);
+        SmelteryGameTests.placeCore(helper, ForgeweaveBlocks.NETHER_CORE.get());
+        SmelteryControllerBlockEntity core = helper.getBlockEntity(CORE);
+        core.insertForMelting(new ItemStack(Items.IRON_BLOCK));
+        int[] burned = new int[1];
+        boolean[] orange = new boolean[1];
+        helper.onEachTick(() -> {
+            if (helper.getBlockState(CORE).getValue(SmelteryControllerBlock.HEATING)) {
+                burned[0]++;
+                orange[0] |= !helper.getBlockState(CORE).getValue(SmelteryControllerBlock.HOT);
+            }
+        });
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertBlockProperty(CORE, SmelteryControllerBlock.HEATING, true))
+                .thenWaitUntil(() -> helper.assertBlockProperty(CORE, SmelteryControllerBlock.HEATING, false))
+                .thenExecute(() -> helper.assertValueEqual(core.currentTemperature(), 0, "the fuel ran out"))
+                .thenExecute(() -> helper.assertTrue(burned[0] > 0 && !orange[0], "the fire was orange before it went out"))
+                .thenWaitUntil(() -> helper.assertBlockProperty(CORE, SmelteryControllerBlock.HOT, false))
+                .thenSucceed();
+    }
+
+    /** Pouring the next tier over a core that heats does not put its fire out. */
+    @GameTest(template = "smeltery", timeoutTicks = 400)
+    public static void aCoreThatTakesANewTierBurnsOn(GameTestHelper helper) {
+        SmelteryGameTests.buildWalls(helper, 1, 1, 2);
+        fillWithLava(helper);
+        SmelteryGameTests.placeCore(helper, ForgeweaveBlocks.STANDARD_CORE.get());
+        SmelteryControllerBlockEntity core = helper.getBlockEntity(CORE);
+        core.insertForMelting(new ItemStack(Items.IRON_BLOCK));
+
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertBlockProperty(CORE, SmelteryControllerBlock.HEATING, true))
+                .thenExecute(() -> core.transformHandler().fill(new FluidStack(ForgeweaveFluids.BLAZING_BLOOD.still().get(), 500), IFluidHandler.FluidAction.EXECUTE))
+                .thenExecute(() -> helper.assertBlockPresent(ForgeweaveBlocks.NETHER_CORE.get(), CORE))
+                .thenExecute(() -> helper.assertBlockProperty(CORE, SmelteryControllerBlock.HEATING, true))
                 .thenSucceed();
     }
 

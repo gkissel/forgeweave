@@ -212,6 +212,8 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
     static final int HEAT_SHOWN_TICKS = 40;
     /** When heat was last paid for. Not saved: a smeltery that still heats pays again within its first ticks. */
     private long lastHeatTick = -HEAT_SHOWN_TICKS - 1;
+    /** How hot the fire was then. */
+    private int lastHeatTemperature;
 
     /**
      * #97 follow-up (PR #126's flagged gap): a synced snapshot of what the backing wall tank
@@ -287,7 +289,7 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
         if (level == null || level.isClientSide) {
             return;
         }
-        BlockState state = getBlockState();
+        BlockState state = placedState();
         if (!(state.getBlock() instanceof SmelteryControllerBlock)) {
             return;
         }
@@ -345,29 +347,40 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
     }
 
     /**
+     * The state in the level. {@link #getBlockState()} may be older: a core that forms as it is placed sets its state
+     * from within {@code onPlace}, and after that the chunk hands this block entity the state it was placed with.
+     */
+    private BlockState placedState() {
+        return level.getBlockState(worldPosition);
+    }
+
+    /**
      * Keeps the core's look in step with its fire. {@link SmelteryControllerBlock#HEATING} is set for
      * {@link #HEAT_SHOWN_TICKS} after heat was last paid for, so the fire does not go out between two items.
      *
-     * <p>A Nether Core also has {@link SmelteryControllerBlock#HOT}: lit while the structure is formed and
-     * {@link #currentTemperature()} is above {@link SmelteryControllerBlock#HOT_TEMPERATURE}, which reads the burn
-     * under way or, idle, the fuel waiting in a wall tank. Called from every scan and every heartbeat tick, so the
-     * look follows within a second either way.
+     * <p>A Nether Core also has {@link SmelteryControllerBlock#HOT}: lit while the structure is formed and the fire is
+     * above {@link SmelteryControllerBlock#HOT_TEMPERATURE}. While it burns that is the heat last paid for, so that a
+     * blue fire whose fuel runs out ends blue; idle it is {@link #currentTemperature()}, the fuel waiting in a wall
+     * tank. Called from every scan and every heartbeat tick, so the look follows within a second either way.
      */
     void syncLook() {
         if (level == null || level.isClientSide) {
             return;
         }
-        BlockState state = getBlockState();
+        BlockState state = placedState();
+        if (!(state.getBlock() instanceof SmelteryControllerBlock)) {
+            return;
+        }
         boolean heats = structure != null && level.getGameTime() - lastHeatTick <= HEAT_SHOWN_TICKS;
         BlockState shown = state.setValue(SmelteryControllerBlock.HEATING, heats);
         if (state.hasProperty(SmelteryControllerBlock.HOT)) {
             shown = shown.setValue(SmelteryControllerBlock.HOT, structure != null
-                    && currentTemperature() > SmelteryControllerBlock.HOT_TEMPERATURE);
+                    && (heats ? lastHeatTemperature : currentTemperature()) > SmelteryControllerBlock.HOT_TEMPERATURE);
         }
         if (shown != state) {
-            // The fire going on and off is a look alone, so it does not bother the neighbours.
+            // The fire going on and off is a look alone, so no observer sees it. HOT always told the neighbours.
             level.setBlock(worldPosition, shown, shown == state.setValue(SmelteryControllerBlock.HEATING, heats)
-                    ? Block.UPDATE_CLIENTS : Block.UPDATE_ALL);
+                    ? Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE : Block.UPDATE_ALL);
         }
     }
 
@@ -672,6 +685,7 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
         return new Step(heat, progress, () -> {
             charge.run();
             lastHeatTick = level.getGameTime();
+            lastHeatTemperature = heat + MeltingRecipe.AMBIENT_TEMPERATURE;
         });
     }
 
@@ -1684,15 +1698,19 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
             return;
         }
         CompoundTag saved = saveWithoutMetadata(level.registryAccess());
-        BlockState oldState = getBlockState();
+        BlockState oldState = placedState();
         BlockState newState = toBlock.defaultBlockState()
                 .setValue(SmelteryControllerBlock.FACING, oldState.getValue(SmelteryControllerBlock.FACING))
-                .setValue(SmelteryControllerBlock.ACTIVE, oldState.getValue(SmelteryControllerBlock.ACTIVE));
+                .setValue(SmelteryControllerBlock.ACTIVE, oldState.getValue(SmelteryControllerBlock.ACTIVE))
+                .setValue(SmelteryControllerBlock.HEATING, oldState.getValue(SmelteryControllerBlock.HEATING));
         level.setBlock(worldPosition, newState, Block.UPDATE_ALL);
         if (level.getBlockEntity(worldPosition) instanceof SmelteryControllerBlockEntity newCore) {
             newCore.loadAdditional(saved, level.registryAccess());
             newCore.transformProgress = 0; // irreversible (#845): the new tier starts owing nothing.
             newCore.formedAt = level.getGameTime(); // a new tier waits behind the smelteries it shares a wall with
+            newCore.lastHeatTick = lastHeatTick; // the fire goes on burning; the scan in onPlace knew of none
+            newCore.lastHeatTemperature = lastHeatTemperature;
+            newCore.syncLook();
             newCore.setChanged();
             newCore.level.sendBlockUpdated(worldPosition, newState, newState, Block.UPDATE_CLIENTS);
         }

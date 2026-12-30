@@ -11,6 +11,7 @@ import org.jetbrains.annotations.Nullable;
 import com.mojang.blaze3d.platform.NativeImage;
 
 import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
@@ -28,7 +29,10 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.RenderTypeGroup;
+import net.neoforged.neoforge.client.RenderTypeHelper;
 import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.model.data.ModelData;
 
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
 import dev.gkissel.forgeweave.block.SmelteryControllerBlock;
@@ -77,7 +81,7 @@ public final class CoreMouths {
                 }
                 ModelResourceLocation id = BlockModelShaper.stateToModelLocation(state);
                 BakedModel model = withMouth(models.get(id), models.get(BlockModelShaper.stateToModelLocation(state.setValue(SmelteryControllerBlock.ACTIVE, false))),
-                        state.getValue(SmelteryControllerBlock.FACING), state.getValue(SmelteryControllerBlock.HEATING));
+                        state);
                 if (model != null) {
                     made.put(id, model);
                 }
@@ -86,9 +90,11 @@ public final class CoreMouths {
         models.putAll(made);
     }
 
-    /** @return null if a resource pack or another mod gave the core another shape, which then stays as it is */
+    /** @return null if a resource pack or another mod gave the core another shape or fronts without a fire, which then stay as they are */
     @Nullable
-    private static BakedModel withMouth(@Nullable BakedModel lit, @Nullable BakedModel dark, Direction facing, boolean heats) {
+    private static BakedModel withMouth(@Nullable BakedModel lit, @Nullable BakedModel dark, BlockState state) {
+        Direction facing = state.getValue(SmelteryControllerBlock.FACING);
+        boolean heats = state.getValue(SmelteryControllerBlock.HEATING);
         if (lit == null || dark == null || lit.getClass() != SimpleBakedModel.class || dark.getClass() != SimpleBakedModel.class) {
             return null;
         }
@@ -104,6 +110,9 @@ public final class CoreMouths {
         int[] mouth = mouth(front.getSprite().contents(), darkFront.getFirst().getSprite().contents());
         List<BakedQuad> fire = new ArrayList<>();
         PixelRects.consume(mouth, (x0, y0, x1, y1, value) -> fire.add(part(front, x0, y0, x1, y1, heats ? 1 : EMBERS)));
+        if (fire.isEmpty()) {
+            return null; // the pack's fronts have no fire to be found, and without it a formed core would look like an unformed one
+        }
         BakedModel under = heats ? lit : dark;
         SimpleBakedModel.Builder model = new SimpleBakedModel.Builder(under.useAmbientOcclusion(), under.usesBlockLight(), under.isGui3d(),
                 under.getTransforms(), ItemOverrides.EMPTY).particle(under.getParticleIcon());
@@ -112,7 +121,9 @@ public final class CoreMouths {
         }
         under.getQuads(null, null, RandomSource.create(0)).forEach(model::addUnculledFace);
         fire.forEach(quad -> model.addCulledFace(facing, quad));
-        return model.build();
+        // A pack's model may have a render type of its own. The one for entities is what falling and carried blocks use.
+        RenderType type = under.getRenderTypes(state, RandomSource.create(0), ModelData.EMPTY).asList().getFirst();
+        return model.build(new RenderTypeGroup(type, RenderTypeHelper.getEntityRenderType(type, false), RenderTypeHelper.getEntityRenderType(type, true)));
     }
 
     /** The pixels of the fire, as {@link PixelRects} wants them. One of a larger texture counts if any part of it burns. */

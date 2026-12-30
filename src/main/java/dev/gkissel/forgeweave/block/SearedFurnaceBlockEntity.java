@@ -217,7 +217,7 @@ public class SearedFurnaceBlockEntity extends BlockEntity implements StationMenu
         if (level == null || level.isClientSide) {
             return;
         }
-        BlockState state = getBlockState();
+        BlockState state = level.getBlockState(worldPosition);
         if (!(state.getBlock() instanceof SearedFurnaceControllerBlock)) {
             return;
         }
@@ -405,11 +405,14 @@ public class SearedFurnaceBlockEntity extends BlockEntity implements StationMenu
         if (level == null || level.isClientSide) {
             return;
         }
-        BlockState state = getBlockState();
+        BlockState state = level.getBlockState(worldPosition); // getBlockState() may be older, see SmelteryControllerBlockEntity#placedState
+        if (!(state.getBlock() instanceof SearedFurnaceControllerBlock)) {
+            return;
+        }
         BlockState shown = state.setValue(SearedFurnaceControllerBlock.HEATING, structure != null
                 && level.getGameTime() - lastHeatTick <= SmelteryControllerBlockEntity.HEAT_SHOWN_TICKS);
         if (shown != state) {
-            level.setBlock(worldPosition, shown, Block.UPDATE_CLIENTS);
+            level.setBlock(worldPosition, shown, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         }
     }
 

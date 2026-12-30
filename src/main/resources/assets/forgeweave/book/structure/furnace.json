@@ -7,7 +7,8 @@
       "block": "forgeweave:seared_furnace_controller",
       "state": {
         "facing": "south",
-        "active": "true"
+        "active": "true",
+        "heating": "true"
       }
     },
     {
