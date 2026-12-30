@@ -175,6 +175,33 @@ public class HeavyArmorGameTests {
         helper.succeed();
     }
 
+    /**
+     * The four pieces add up to 21 armor, though their floats make 20.9999995 and vanilla rounds down. A
+     * piece from an old world holds the same floats in a block without {@code kept} and gives the same. The
+     * blow checks the damage too: 10 damage against 21 armor lets 3.6 through, against 20 armor 4.
+     */
+    @GameTest(template = "empty")
+    public static void aFullHeavyIronSetGivesTwentyOneArmor(GameTestHelper helper) {
+        for (boolean old : new boolean[] {false, true}) {
+            Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+            for (int i = 0; i < 4; i++) {
+                ItemStack stack = piece(helper, player, ForgeweaveBlocks.TOOL_FORGE.get(), ToolConstants.HEAVY_ARMOR.get(i));
+                if (old) {
+                    stack.set(ForgeweaveDataComponents.ARMOR_STATS.get(),
+                            new ArmorStats(IRON_HEAVY_ARMOR[i], 0.0F, 0.0F, IRON_DURABILITY[i]));
+                }
+                player.setItemSlot(((ArmorPieceItem) stack.getItem()).getEquipmentSlot(), stack);
+            }
+            player.tick();
+            String set = old ? "an old heavy iron set" : "a heavy iron set";
+            helper.assertTrue(player.getArmorValue() == 21, set + " must give 21 armor, got " + player.getArmorValue()
+                    + " from " + player.getAttributeValue(Attributes.ARMOR));
+            float lost = TraitPairingGameTests.lost(player, helper.getLevel().damageSources().cactus(), 10.0F);
+            helper.assertTrue(Math.abs(lost - 3.6F) < 1e-3F, set + " must let 3.6 of 10 damage through, got " + lost);
+        }
+        helper.succeed();
+    }
+
     /** Movement speed over its base after wearing {@code entries}, ticked once so the worn modifiers apply. */
     private static double speedWearing(GameTestHelper helper, List<ToolConstants.Entry> entries) {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
