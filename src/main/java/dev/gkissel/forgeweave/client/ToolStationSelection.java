@@ -167,11 +167,19 @@ record ToolStationSelection(int columns, int rows, List<Integer> starts, List<In
     }
 
     /**
-     * The page a screen shows. A station opens with its first button selected, Repair, which says nothing about
-     * the page the player wants, so then it is the one last looked at. After that it is the selected button's.
+     * The page a station opens on. It opens with its first button selected, Repair, which says nothing about the
+     * page the player wants, so then it is the one last looked at. Otherwise it is the selected button's.
      */
-    int openingPage(boolean justOpened, int selected, int lastPage) {
-        return justOpened && selected == 0 ? clampPage(lastPage) : pageOf(selected);
+    int openingPage(int selected, int lastPage) {
+        return selected == 0 ? clampPage(lastPage) : pageOf(selected);
+    }
+
+    /**
+     * The page to go on with after a resize or on the way back from another screen: the selected button's if that
+     * has changed since {@code before}, else the one that has the first button of {@code page} there.
+     */
+    int pageAfter(ToolStationSelection before, int page, int selectedBefore, int selected) {
+        return pageOf(selected == selectedBefore ? before.firstIndex(page) : selected);
     }
 
     int clampPage(int page) {

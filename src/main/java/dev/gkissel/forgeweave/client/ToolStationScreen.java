@@ -342,11 +342,14 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
         nameField.setResponder(this::onNameChanged);
         addRenderableWidget(nameField);
         List<Integer> tabs = menu.visibleTabs();
+        ToolStationSelection before = grid;
         grid = ToolStationSelection.fit(tabs, leftPos, height - topPos,
                 slot -> ToolStationTabs.onOnePage(ToolStationTabs.get(tabs.get(slot - 1)), ToolStationTabs.get(tabs.get(slot))));
         preview.close(); // updateInfo below opens it again where this window has it
-        lastSelectedTab = tabs.indexOf(menu.getSelectedTab());
-        page = grid.openingPage(!opened, lastSelectedTab, LAST_PAGE[menu.isForge() ? 1 : 0]);
+        int selectedTab = tabs.indexOf(menu.getSelectedTab());
+        page = opened ? grid.pageAfter(before, page, lastSelectedTab, selectedTab)
+                : grid.openingPage(selectedTab, LAST_PAGE[menu.isForge() ? 1 : 0]);
+        lastSelectedTab = selectedTab;
         opened = true;
         previousPage = addRenderableWidget(Button.builder(
                         Component.translatable("gui.forgeweave.tool_station.previous_page"), button -> turnPage(-1))
