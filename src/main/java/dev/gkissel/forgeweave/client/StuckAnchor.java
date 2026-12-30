@@ -27,7 +27,7 @@ import dev.gkissel.forgeweave.mixin.AgeableListModelAccessor;
 /**
  * The spot on a model where a thrown weapon is stuck (issue #1499): the part it struck, and the place and turn
  * on that part, so that it goes along when the part moves. It is worked out once, from the pose the model has
- * when the weapon is first drawn, by following the way the weapon was flying to the first cube in its path.
+ * when the weapon is first drawn, by following the way the weapon was flying to the first cube near its path.
  *
  * <p>A model that does not tell its parts, a rabbit's or some other mod's, gets a place just inside its body
  * instead, which follows the mob but no limb.
@@ -44,8 +44,11 @@ record StuckAnchor(EntityModel<?> model, @Nullable Group group, List<ModelPart> 
     private static final Logger LOGGER = LogUtils.getLogger();
     /** Blocks along the weapon's way that are looked at. No mob is longer. */
     private static final float FAR = 32.0F;
-    /** Blocks between the points that are compared when the way misses every cube. */
+    /** For a cube the way misses: blocks along it that are looked at, and between two points there. */
+    private static final float LOOK = 3.0F;
     private static final float STEP = 0.125F;
+    /** A block aside costs as much as this many straight on: a cow's belly is nearer than its far leg. */
+    private static final float ASIDE = 3.0F;
     /** How far into a body without parts the weapon goes, as a share of its width. */
     private static final float INTO_BODY = 0.25F;
 
@@ -111,12 +114,8 @@ record StuckAnchor(EntityModel<?> model, @Nullable Group group, List<ModelPart> 
         poseStack.translate(0.0F, baby.forgeweave$babyYHeadOffset() / 16.0F, baby.forgeweave$babyZHeadOffset() / 16.0F);
     }
 
-    /** A place on a cube. The first cube on the weapon's way is the best, and else the one nearest to it. */
-    private record Spot(Group group, List<ModelPart> path, Matrix4f toBody, Vector3f at, boolean hit, float distance) {
-        boolean isBetterThan(@Nullable Spot other) {
-            return other == null || hit && !other.hit || hit == other.hit && distance < other.distance;
-        }
-    }
+    /** A place on a cube, and how far the weapon would have to go for it. */
+    private record Spot(Group group, List<ModelPart> path, Matrix4f toBody, Vector3f at, float cost) {}
 
     private static Spot nearest(@Nullable Spot known, Group group, ModelPart root, PoseStack poseStack, HitPlace place) {
         Spot[] best = {known};
@@ -128,10 +127,10 @@ record StuckAnchor(EntityModel<?> model, @Nullable Group group, List<ModelPart> 
             Vector3f min = new Vector3f(cube.minX, cube.minY, cube.minZ).div(16.0F);
             Vector3f max = new Vector3f(cube.maxX, cube.maxY, cube.maxZ).div(16.0F);
             Spot spot = spot(group, toBody, from, way, min, max);
-            if (spot.isBetterThan(best[0])) {
+            if (best[0] == null || spot.cost() < best[0].cost()) {
                 List<ModelPart> parts = visiblePath(root, path);
                 if (parts != null) {
-                    best[0] = new Spot(group, parts, toBody, spot.at(), spot.hit(), spot.distance());
+                    best[0] = new Spot(group, parts, toBody, spot.at(), spot.cost());
                 }
             }
         });
@@ -155,20 +154,20 @@ record StuckAnchor(EntityModel<?> model, @Nullable Group group, List<ModelPart> 
             leave = Math.min(leave, Math.max(low / speed, high / speed));
         }
         if (enter <= leave) {
-            return new Spot(group, List.of(), toBody, new Vector3f(way).mul(enter).add(from), true, enter);
+            return new Spot(group, List.of(), toBody, new Vector3f(way).mul(enter).add(from), enter);
         }
         Vector3f nearest = new Vector3f();
-        float best = Float.MAX_VALUE;
-        for (float along = 0.0F; along <= 3.0F; along += STEP) {
+        float cost = Float.MAX_VALUE;
+        for (float along = 0.0F; along <= LOOK; along += STEP) {
             Vector3f point = new Vector3f(way).mul(along).add(from);
             Vector3f onCube = new Vector3f(Mth.clamp(point.x, min.x, max.x), Mth.clamp(point.y, min.y, max.y), Mth.clamp(point.z, min.z, max.z));
-            float distance = toBody.transformDirection(new Vector3f(onCube).sub(point)).length();
-            if (distance < best) {
-                best = distance;
+            float aside = toBody.transformDirection(new Vector3f(onCube).sub(point)).length();
+            if (along + aside * ASIDE < cost) {
+                cost = along + aside * ASIDE;
                 nearest = onCube;
             }
         }
-        return new Spot(group, List.of(), toBody, nearest, false, best);
+        return new Spot(group, List.of(), toBody, nearest, cost);
     }
 
     /** The parts from {@code root} down to {@code path}, or {@code null} if one of them is not drawn. */
