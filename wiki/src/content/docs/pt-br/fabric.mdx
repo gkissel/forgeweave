@@ -1,0 +1,34 @@
+---
+title: Beta para Fabric
+description: O que o beta do Forgeweave para Fabric precisa, para quais versões do Minecraft existe e o que ainda não tem.
+---
+
+import FabricContent from '../../../components/FabricContent.astro';
+import Table from '../../../components/Table.astro';
+import { forLocale } from '../../../lib/site';
+
+export const { meta } = forLocale('pt-br');
+
+O Forgeweave é feito para NeoForge. A versão para Fabric é um beta: faça uma cópia do seu mundo antes de instalar e avise do que quebrar no [GitHub](https://github.com/gkissel/forgeweave/issues).
+
+## O que você precisa
+
+Fabric Loader e [Fabric API](https://modrinth.com/mod/fabric-api). Sem o Fabric API o jogo não abre com o mod. O [Mod Menu](https://modrinth.com/mod/modmenu) é opcional e abre a tela de configuração.
+
+<Table stack={false} head={['Minecraft', 'Forgeweave', 'Fabric Loader', 'Fabric API']} rows={meta.fabric.map((v) => [v.mc, v.mod, `${v.loader} ou mais novo`, `${v.api.split('+')[0]} ou mais novo`])} />
+
+[Baixe os arquivos do Fabric no Modrinth](https://modrinth.com/mod/forgeweave/versions?l=fabric).
+
+## O que muda
+
+- <FabricContent />
+- Não há materiais nem funções de mods que não existem para Fabric, como Mekanism ou Applied Energistics 2. Os materiais que não precisam de outro mod estão todos lá.
+- A tela de configuração abre pelo Mod Menu. Sem ele, edite os arquivos de configuração, que são os mesmos do NeoForge.
+- Não há cenas do Ponder.
+- No Minecraft 1.21.1, 26.1.2 e 26.2, um datapack não consegue mudar onde os nossos minérios aparecem.
+- No Minecraft 26.1.2 e mais novos, o JEI só mostra as nossas receitas de fabricação em um servidor se o servidor também tiver o JEI.
+- Computadores do CC:Tweaked leem e controlam a fundição, a torneira e as mesas de fundição, mas não movem fluidos para dentro nem para fora dos nossos tanques.
+- Quando outro mod bombeia metal derretido, a troca é por lingote: 144 mB no Forgeweave valem um nono de balde fora dele.
+- As descrições dos itens mostram a resistência à repulsão do jeito do jogo base, como +0.13 onde o NeoForge diz 1.25%.
+
+Itens e dados salvos têm os mesmos ids do NeoForge, e um mundo de um beta anterior abre como estava.

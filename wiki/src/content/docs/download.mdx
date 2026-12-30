@@ -1,0 +1,33 @@
+---
+title: Download
+description: Where to get Forgeweave and which NeoForge, Fabric API and Java version each Minecraft version needs.
+---
+
+import Table from '../../components/Table.astro';
+import { forLocale } from '../../lib/site';
+
+export const { meta } = forLocale('en');
+
+- [Modrinth](https://modrinth.com/mod/forgeweave)
+- [CurseForge](https://www.curseforge.com/projects/1657493)
+- [GitHub releases](https://github.com/gkissel/forgeweave/releases), with the list of changes of every version
+
+Each Minecraft version has its own file, so pick the one that matches your game. Install it on the client and on the server.
+
+## NeoForge
+
+NeoForge needs no other mod.
+
+<Table stack={false} head={['Minecraft', 'Forgeweave', 'NeoForge', 'Java']} rows={meta.versions.map((v) => [v.mc, `<a href="https://github.com/gkissel/forgeweave/releases/tag/${v.tag}">${v.mod}</a>`, `${v.neoforge} or newer`, v.java])} />
+
+## Fabric beta
+
+Fabric needs Fabric API. Read [what is different](/fabric/) first.
+
+<Table stack={false} head={['Minecraft', 'Forgeweave', 'Fabric API']} rows={meta.fabric.map((v) => [v.mc, `<a href="https://github.com/gkissel/forgeweave/releases/tag/${v.tag}">${v.mod}</a>`, `${v.api.split('+')[0]} or newer`])} />
+
+## What differs between Minecraft versions
+
+The numbers are the same everywhere. The other versions have fewer materials, because some of the mods they belong to are not out for them.
+
+<Table stack={false} head={['Minecraft', { label: 'Materials', num: true }]} rows={meta.versions.map((v) => [v.mc, meta.counts.perVersion[v.mc]])} />

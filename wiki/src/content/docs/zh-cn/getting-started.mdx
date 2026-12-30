@@ -1,0 +1,69 @@
+---
+title: 新手入门
+description: 从空背包到 Forgeweave 的第一把镐、第一座冶炼炉、第一件铁工具和第一套护甲。
+---
+
+import { Image } from 'astro:assets';
+import smelteryPhoto from '../../../assets/screens/first-smeltery.jpg';
+import BookText from '../../../components/BookText.astro';
+import Recipe from '../../../components/Recipe.astro';
+
+Forgeweave 自带一本指南书《材料与你》。第一次进入世界时会得到一本，用空白模具和书可以再做一本。本页按照同样的顺序讲解，开始时只需要木头。
+
+## 第一把镐
+
+先做几个空白模具，再做三个制作台。每个制作台都是把空白模具放在一个方块上方合成的。
+
+<div class="recipes">
+<Recipe id="pattern_blank" />
+<Recipe id="stencil_table" />
+<Recipe id="part_builder" />
+<Recipe id="tool_station" />
+</div>
+
+<BookText id="intro.blank_pattern" take={1} />
+
+然后制作部件并组装。
+
+<BookText id="intro.first_pickaxe" />
+
+工具会在使用中升级，每一级多 1 个[强化](/modifiers/)槽。
+
+## 第一座冶炼炉
+
+金属需要熔化后浇铸，不能雕刻，所以下一步是冶炼炉。
+
+<BookText id="smeltery.grout" />
+
+<div class="recipes">
+<Recipe id="grout" />
+<Recipe id="seared_bricks" />
+<Recipe id="standard_core" />
+<Recipe id="seared_tank" />
+<Recipe id="seared_drain" />
+<Recipe id="faucet" />
+<Recipe id="casting_table" />
+</div>
+
+<Image class="shot" src={smelteryPhoto} alt="一座内部空间为 3×3 的小型冶炼炉。正面有装着熔岩的储罐、点亮的核心，以及带水龙头的排液口，下方是铸台。" widths={[480, 960, 1280]} sizes="(max-width: 72rem) 100vw, 56rem" />
+
+一座内部空间为 3×3 的冶炼炉。正面从左到右：装着熔岩的储罐、核心、带水龙头的排液口，下方是铸台。
+
+<BookText id="smeltery.structure" />
+
+把熔岩倒进储罐，把矿石放进核心，然后等待。详细说明见[冶炼炉](/smeltery/)。
+
+## 第一件铁工具
+
+<BookText id="casting.first_iron_part" />
+
+## 第一套护甲
+
+<BookText id="armor.first_set" take={3} />
+
+## 接下来看什么
+
+- [材料](/materials/)：找到你的工具能开采的下一种金属。
+- [合金](/smeltery/alloys/)：玫瑰金和钢只需要第一座冶炼炉。
+- [强化](/modifiers/)：新工具有 3 个空槽。
+- [工具规划器](/tool-planner/)：在花掉材料之前先试试搭配。

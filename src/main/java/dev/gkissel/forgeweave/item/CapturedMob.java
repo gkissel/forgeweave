@@ -8,13 +8,18 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import io.netty.buffer.ByteBuf;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.StringUtil;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -28,7 +33,7 @@ import net.minecraft.world.phys.Vec3;
  *
  * <p>The id is stored beside the tag rather than read back out of it because
  * {@link Entity#saveWithoutId} deliberately omits the {@code id} key; keeping it as its own field
- * also lets the item name resolve the mob's name without parsing the tag.
+ * also lets the item name resolve the kind of mob without parsing the tag.
  *
  * <p>Save-compat: {@code fixtures/save_compat/m886_dusk_cage.snbt} pins this shape -- see it before
  * renaming a field. The tag itself is vanilla's own entity format, so it is passed through
@@ -53,11 +58,40 @@ public record CapturedMob(ResourceLocation entityType, CompoundTag data) {
                 entity.saveWithoutId(new CompoundTag()));
     }
 
-    /** The captured mob's own name, for the cage's item name and tooltip. */
+    /** What kind of mob this is, for the cage's item name and tooltip. */
     public Component name() {
         return BuiltInRegistries.ENTITY_TYPE.getOptional(entityType)
                 .map(EntityType::getDescription)
                 .orElseGet(() -> Component.literal(entityType.toString()));
+    }
+
+    /** Vanilla's own key for the name a name tag gives. */
+    private static final String CUSTOM_NAME = "CustomName";
+
+    /** How many characters of a mob's own name the cage shows, the dots of a cut one included. */
+    static final int MAX_NAME_LENGTH = 32;
+
+    /**
+     * The name somebody gave the mob, as plain text for the cage's item name and tooltip. Empty when it
+     * has none, or one with nothing to show. The mob keeps the full name in {@link #data}.
+     */
+    public Optional<String> customName() {
+        Tag saved = data.get(CUSTOM_NAME);
+        if (saved == null) {
+            return Optional.empty();
+        }
+        return ComponentSerialization.FLAT_CODEC.parse(NbtOps.INSTANCE, saved).result()
+                .map(CapturedMob::plain).filter(name -> !name.isEmpty());
+    }
+
+    /**
+     * {@code name} without its colors, click and hover events, formatting codes and line breaks, and cut
+     * to {@link #MAX_NAME_LENGTH}. A command can give a mob a name of any length with any of those.
+     */
+    private static String plain(Component name) {
+        String text = StringUtil.filterText(ChatFormatting.stripFormatting(name.getString(256))).strip();
+        return text.codePointCount(0, text.length()) <= MAX_NAME_LENGTH ? text
+                : text.substring(0, text.offsetByCodePoints(0, MAX_NAME_LENGTH - 3)).strip() + "...";
     }
 
     /**

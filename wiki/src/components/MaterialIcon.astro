@@ -1,0 +1,19 @@
+---
+// A picture of a material: from the shared sheet by default, or one cell of the material's own strip.
+import { asset, forLocale } from '../lib/site';
+const { materialById, meta } = forLocale('en');
+interface Props { id: string; cell?: string; size?: number }
+const { id, cell, size = 32 } = Astro.props;
+const m = materialById.get(id)!;
+const scale = size / 16;
+const COLUMNS = 17;
+const at = cell === undefined ? [m.index % COLUMNS, Math.floor(m.index / COLUMNS)] : [meta.cells.indexOf(cell), 0];
+if (at[0]! < 0) throw new Error(`no picture cell ${cell}`);
+const image = asset(cell === undefined ? '/icons/materials.png' : `/icons/materials/${id}.png`);
+const width = (cell === undefined ? COLUMNS : meta.cells.length) * size;
+---
+<span
+	class="px sprite"
+	aria-hidden="true"
+	style={`width:${size}px;height:${size}px;background:url(${image}) ${-at[0]! * 16 * scale}px ${-at[1]! * 16 * scale}px / ${width}px auto no-repeat`}
+></span>

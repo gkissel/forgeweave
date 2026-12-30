@@ -1,0 +1,14 @@
+---
+// A plain data table. With `stack` it becomes one card per row on a phone.
+interface Props { head: (string | { label: string; num?: boolean })[]; rows: (string | number)[][]; stack?: boolean }
+const { head, rows, stack = true } = Astro.props;
+const heads = head.map((h) => (typeof h === 'string' ? { label: h, num: false } : h));
+---
+<div class:list={['table-wrap', { stack }]}>
+	<table class="data">
+		<thead><tr>{heads.map((h) => <th class:list={[{ num: h.num }]}>{h.label}</th>)}</tr></thead>
+		<tbody>{rows.map((row) => (
+			<tr>{row.map((cell, i) => <td class:list={[{ num: heads[i]!.num, 'name-col': i === 0, full: !heads[i]!.num && i > 0 }]} data-label={i ? heads[i]!.label : undefined} set:html={String(cell)} />)}</tr>
+		))}</tbody>
+	</table>
+</div>

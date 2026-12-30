@@ -1,0 +1,27 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import ListTools from '../../../components/ListTools.astro';
+import { ROMAN } from '../../../lib/site';
+import { localePaths, site } from '../../../lib/site';
+export function getStaticPaths() {
+	return localePaths();
+}
+const { t, traits, url } = site(Astro);
+const where = { tools: t('Tools and weapons'), armor: t('Armor') };
+---
+<StarlightPage frontmatter={{ title: t('Traits'), description: t('All {n} traits a Forgeweave material can give, what each one does and which materials have it.', { n: traits.length }), tableOfContents: false }} isFallback={traits.every((x) => x.fallback)}>
+	<p>{t('A trait is what a material does beyond its numbers. {n} of them are on at least one material. The text is the one the game shows, for the highest level. The same trait on two parts of one item counts once.', { n: traits.length })}</p>
+	<ListTools target="traits" noun="traits" placeholder={t('Name or effect, such as repair or fire')} filters={[{ key: 'on', label: t('Granted to'), options: Object.entries(where).map(([value, label]) => ({ value, label })) }]} />
+	<div class="table-wrap stack" id="traits"><table class="data">
+		<thead><tr><th data-sort="name"><button>{t('Trait')}</button></th><th>{t('What it does')}</th><th class="num" data-sort="count" data-down><button>{t('Materials')}</button></th></tr></thead>
+		<tbody>{traits.map((x) => {
+			const top = x.levels.at(-1)!;
+			const count = new Set(x.levels.flatMap((l) => l.materials.map((m) => m.id))).size;
+			return <tr data-name={x.name} data-count={count} data-on={x.on.join('|')} data-versions={x.versions.join(' ')}>
+				<td class="name-col"><span class="name-cell"><a href={url(`/traits/${x.id}/`)}>{x.name}</a>{x.levels.length > 1 && <span class="chip">{t('{from} to {to}', { from: 'I', to: ROMAN[top.level]! })}</span>}</span></td>
+				<td class="full">{top.text}</td>
+				<td class="num full" data-label={t('Materials')}>{count}</td>
+			</tr>;
+		})}</tbody>
+	</table></div>
+</StarlightPage>

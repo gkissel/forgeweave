@@ -1213,6 +1213,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("gui.forgeweave.planner.error.no_materials", "No material in this world can make one of its parts.");
 
         // The stations' information panels (issue #47).
+        // The screens' titles. They share their row with the name field, so a language may shorten them.
+        add("gui.forgeweave.tool_station.title", "Tool Station");
+        add("gui.forgeweave.tool_forge.title", "Tool Forge");
         add("gui.forgeweave.tool_station.name", "Tool name");
         add("gui.forgeweave.tool_station.repair", "Repair");
         add("gui.forgeweave.tool_station.repair.description",
@@ -1561,10 +1564,12 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         // item.tconstruct.book.tooltip, the guide book's grey flavour line.
         add("tooltip.forgeweave.guide_book", "The book every smith needs");
         add("tooltip.forgeweave.slime_boots", "Makes you bounce when landing");
-        // Issue #886: the Dusk Cage. The filled name and tooltip both take the captured mob's own
-        // name; the registered name itself is added with addItem below, like every other item.
+        // Issue #886: the Dusk Cage. The filled name takes the captured mob's own name, or its kind if it
+        // has none. The "named" tooltip takes the kind and then the name. The registered name itself is
+        // added with addItem below, like every other item.
         add("item.forgeweave.dusk_cage.filled", "Dusk Cage (%s)");
         add("tooltip.forgeweave.dusk_cage", "Holds a snared %s -- right-click a block to let it out");
+        add("tooltip.forgeweave.dusk_cage.named", "Holds a snared %s named %s. Right-click a block to let it out");
         add("tooltip.forgeweave.dusk_cage.empty", "Empty; only a dusksnare hit can fill it");
         // item.tconstruct.slimesling.tooltip, both lines (T22, issue #453) -- the second one names
         // the Slime Boots, which Forgeweave has since T21 (issue #452).

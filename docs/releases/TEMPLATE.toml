@@ -1,0 +1,70 @@
+# The Discord post of one release. Copy this to docs/releases/<version>.toml, fill it in, and merge it
+# into master before you push the tags. docs/releasing.md, "Discord posts", says what happens next.
+# Write for players: short lines, no pull request numbers. Discord takes 1024 characters per group.
+version = "0.0.0"
+title = "Forgeweave 0.0.0"
+summary = "One line about what this release is about."
+image = "docs/launch/modpage/assets/banner.png"
+image_description = "What the image shows, for people who use a screen reader"
+footer = "Update the server and every player together."
+
+# The post waits until a tag mc<minecraft>-v<version> is out for each of these.
+minecraft = ["1.21.1", "26.1.2", "26.2", "26.3", "26.4.1"]
+
+[[group]]
+name = "✨ New"
+lines = ["Something new"]
+
+[[group]]
+name = "🔧 Changed"
+lines = ["Something that works in another way now"]
+
+[[group]]
+name = "🐛 Fixed"
+lines = ["Something that was broken"]
+
+[[group]]
+name = "🧩 What differs by version"
+lines = ["**1.21.1:** something only this version has"]
+
+[[group]]
+name = "📦 Minecraft and loader"
+lines = ["NeoForge: 1.21.1, 26.1.2, 26.2, 26.3 and 26.4.1"]
+
+[[link]]
+text = "Modrinth"
+url = "https://modrinth.com/mod/forgeweave/versions?l=neoforge"
+
+[[link]]
+text = "CurseForge"
+url = "https://www.curseforge.com/projects/1657493"
+
+[[link]]
+text = "GitHub"
+url = "https://github.com/gkissel/forgeweave/releases"
+
+# The same release in Portuguese, in the same post. Same groups, same order. Take the names of blocks,
+# tools and parts from docs/translation-pt_br.md. Both languages together can have 6000 characters.
+[portuguese]
+summary = "Uma linha sobre o que esta versão traz."
+footer = "Atualize o servidor e todos os jogadores juntos."
+
+[[portuguese.group]]
+name = "✨ Novidades"
+lines = ["Algo novo"]
+
+[[portuguese.group]]
+name = "🔧 Mudanças"
+lines = ["Algo que agora funciona de outro jeito"]
+
+[[portuguese.group]]
+name = "🐛 Correções"
+lines = ["Algo que estava quebrado"]
+
+[[portuguese.group]]
+name = "🧩 O que muda em cada versão"
+lines = ["**1.21.1:** algo que só esta versão tem"]
+
+[[portuguese.group]]
+name = "📦 Minecraft e loader"
+lines = ["NeoForge: 1.21.1, 26.1.2, 26.2, 26.3 e 26.4.1"]

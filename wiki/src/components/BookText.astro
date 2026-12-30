@@ -1,0 +1,8 @@
+---
+// Text of the in-game guide book, read from the mod's language file.
+import { site } from '../lib/site';
+interface Props { id: string; skip?: number; take?: number }
+const { id, skip, take } = Astro.props;
+const blocks = site(Astro).bookBlocks(id, skip, take);
+---
+{blocks.map((b) => (b.type === 'ol' ? <ol class="steps">{b.items.map((i) => <li>{i}</li>)}</ol> : <p>{b.items[0]}</p>))}

@@ -1,0 +1,69 @@
+---
+title: Primeiros passos
+description: Do inventário vazio à primeira picareta, à primeira fundição, à primeira ferramenta de ferro e à primeira armadura no Forgeweave.
+---
+
+import { Image } from 'astro:assets';
+import smelteryPhoto from '../../../assets/screens/first-smeltery.jpg';
+import BookText from '../../../components/BookText.astro';
+import Recipe from '../../../components/Recipe.astro';
+
+O Forgeweave vem com um livro-guia, "Materiais e Você". Você ganha um na primeira vez que entra em um mundo, e um padrão em branco com um livro faz outro. Esta página segue o mesmo caminho. Para começar, basta madeira.
+
+## Primeira picareta
+
+Faça alguns padrões em branco e depois as 3 estações. Cada estação é um padrão em branco em cima de um bloco.
+
+<div class="recipes">
+<Recipe id="pattern_blank" />
+<Recipe id="stencil_table" />
+<Recipe id="part_builder" />
+<Recipe id="tool_station" />
+</div>
+
+<BookText id="intro.blank_pattern" take={1} />
+
+Depois faça as peças e junte tudo.
+
+<BookText id="intro.first_pickaxe" />
+
+Toda ferramenta ganha níveis com o uso, e cada nível dá mais 1 slot para [modificadores](/modifiers/).
+
+## Primeira fundição
+
+Metal se derrete e se molda, não se entalha. Por isso o próximo passo é uma fundição.
+
+<BookText id="smeltery.grout" />
+
+<div class="recipes">
+<Recipe id="grout" />
+<Recipe id="seared_bricks" />
+<Recipe id="standard_core" />
+<Recipe id="seared_tank" />
+<Recipe id="seared_drain" />
+<Recipe id="faucet" />
+<Recipe id="casting_table" />
+</div>
+
+<Image class="shot" src={smelteryPhoto} alt="Uma fundição pequena com 3 por 3 blocos de espaço dentro. Na frente: um tanque de lava, o núcleo aceso e um dreno com uma torneira sobre uma Mesa de Fundição." widths={[480, 960, 1280]} sizes="(max-width: 72rem) 100vw, 56rem" />
+
+Uma fundição com 3x3 blocos de espaço dentro. Na frente, da esquerda para a direita: o tanque com lava, o núcleo e um dreno com uma torneira sobre uma Mesa de Fundição.
+
+<BookText id="smeltery.structure" />
+
+Encha o tanque de lava, ponha minério no núcleo e espere. Os detalhes estão em [Fundição](/smeltery/).
+
+## Primeira ferramenta de ferro
+
+<BookText id="casting.first_iron_part" />
+
+## Primeira armadura
+
+<BookText id="armor.first_set" take={3} />
+
+## Para onde ir depois
+
+- [Materiais](/materials/): ache o próximo metal que suas ferramentas conseguem minerar.
+- [Ligas](/smeltery/alloys/): ouro rosé e aço só pedem a primeira fundição.
+- [Modificadores](/modifiers/): uma ferramenta nova tem 3 slots livres.
+- [Planejador de Ferramentas](/tool-planner/): teste uma combinação antes de gastar um lingote.

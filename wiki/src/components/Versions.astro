@@ -1,0 +1,12 @@
+---
+import { site } from '../lib/site';
+const { allVersions, everywhere, t } = site(Astro);
+interface Props { versions: string[] }
+const { versions } = Astro.props;
+---
+<span class="versions not-content">
+	{everywhere(versions) ? <span class="chip">{t('All {count} Minecraft versions', { count: allVersions.length })}</span> : allVersions.map((v) => (
+		<span class:list={['chip', versions.includes(v) ? 'has' : 'lacks']}>{v}<span class="sr-only">{versions.includes(v) ? t(': yes') : t(': no')}</span></span>
+	))}
+	<span class="chip note" data-version-note={versions.join(' ')} hidden></span>
+</span>
