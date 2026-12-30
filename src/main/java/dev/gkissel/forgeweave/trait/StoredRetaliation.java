@@ -1,6 +1,7 @@
 package dev.gkissel.forgeweave.trait;
 
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 
@@ -8,6 +9,7 @@ import dev.gkissel.forgeweave.api.combat.CombatDefense;
 import dev.gkissel.forgeweave.api.combat.DefendedBlow;
 import dev.gkissel.forgeweave.api.trait.Trait;
 import dev.gkissel.forgeweave.combat.Protection;
+import dev.gkissel.forgeweave.combat.Refusal;
 import dev.gkissel.forgeweave.combat.SecondaryDamage;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 
@@ -62,13 +64,18 @@ public record StoredRetaliation(float storedFraction, int threshold, double radi
     }
 
     private void erupt(ServerLevel level, LivingEntity wearer, float damage) {
+        DamageSource magic = SecondaryDamage.creditedTo(wearer, level.damageSources().magic());
         for (LivingEntity nearby : level.getEntitiesOfClass(LivingEntity.class,
                 wearer.getBoundingBox().inflate(radius))) {
             if (nearby == wearer) {
                 continue;
             }
-            SecondaryDamage.deal(nearby, level.damageSources().magic(), damage);
-            nearby.knockback(KNOCKBACK, wearer.getX() - nearby.getX(), wearer.getZ() - nearby.getZ());
+            try (Refusal refusal = Refusal.watch(wearer, nearby, magic)) {
+                SecondaryDamage.deal(nearby, magic, damage);
+                if (!refusal.refused()) {
+                    nearby.knockback(KNOCKBACK, wearer.getX() - nearby.getX(), wearer.getZ() - nearby.getZ());
+                }
+            }
         }
         TraitFeedback.fire(this, TraitFeedback.Kind.WARD, level, wearer);
     }

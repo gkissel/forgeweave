@@ -11,6 +11,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
+import net.neoforged.neoforge.event.EventHooks;
+import net.neoforged.neoforge.event.entity.player.BonemealEvent;
+
 import dev.gkissel.forgeweave.api.trait.Trait;
 
 /**
@@ -49,6 +52,10 @@ public record FertilizeOnUse(int durabilityCost, float chance) implements Trait 
                 || !bonemealable.isValidBonemealTarget(level, pos, state)
                 || serverLevel.getRandom().nextFloat() >= chance) {
             return InteractionResult.PASS;
+        }
+        BonemealEvent event = EventHooks.fireBonemealEvent(player, level, pos, state, stack);
+        if (event.isCanceled()) {
+            return event.isSuccessful() ? InteractionResult.SUCCESS : InteractionResult.PASS;
         }
         bonemealable.performBonemeal(serverLevel, serverLevel.getRandom(), pos, state);
         level.levelEvent(GROWTH_PARTICLES_EVENT, pos, GROWTH_PARTICLES_DATA);

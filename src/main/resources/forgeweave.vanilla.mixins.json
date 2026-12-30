@@ -9,6 +9,7 @@
     "DataComponentHolderMixin",
     "EnchantmentHelperMixin",
     "EnchantmentMixin",
+    "EntityMixin",
     "EventHooksMixin",
     "InventoryMenuMixin",
     "ItemStackExtensionMixin",

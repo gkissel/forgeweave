@@ -70,6 +70,7 @@ import net.minecraft.world.phys.Vec3;
 
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.TagsUpdatedEvent;
 import net.neoforged.neoforge.event.entity.EntityTeleportEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEvent;
@@ -146,6 +147,7 @@ import dev.gkissel.forgeweave.api.modifier.Modifier;
 import dev.gkissel.forgeweave.modifier.ModifierEntry;
 import dev.gkissel.forgeweave.modifier.WornModifiers;
 import dev.gkissel.forgeweave.particle.ForgeweaveParticles;
+import dev.gkissel.forgeweave.tool.AreaPermission;
 import dev.gkissel.forgeweave.tool.ArmorStats;
 import dev.gkissel.forgeweave.tool.ToolStats;
 
@@ -911,7 +913,8 @@ public final class ForgeweaveTraits {
             ShockingCharge charge = shockingCharge(piece, defense.defender());
             if (charge.isFull()) {
                 setShockingCharge(piece, charge.discharged());
-                SecondaryDamage.deal(attacker, defense.level().damageSources().lightningBolt(), STATIC_SHELL_DAMAGE);
+                SecondaryDamage.deal(attacker, SecondaryDamage.creditedTo(defense.defender(),
+                        defense.level().damageSources().lightningBolt()), STATIC_SHELL_DAMAGE);
                 TraitFeedback.fire(this, TraitFeedback.Kind.SHOCK, defense.level(), attacker);
             }
         }
@@ -2440,7 +2443,7 @@ public final class ForgeweaveTraits {
                 double y = Mth.clamp(attacker.getY() + (random.nextInt(ENDERCLEARANCE_DIAMETER) - ENDERCLEARANCE_DIAMETER / 2),
                         defense.level().getMinBuildHeight(), defense.level().getMaxBuildHeight() - 1);
                 double z = attacker.getZ() + (random.nextDouble() - 0.5) * ENDERCLEARANCE_DIAMETER;
-                if (attacker.randomTeleport(x, y, z, true)) {
+                if (askedTeleport(attacker, x, y, z, true)) {
                     return;
                 }
             }
@@ -3014,7 +3017,8 @@ public final class ForgeweaveTraits {
             for (LivingEntity nearby : level.getEntitiesOfClass(LivingEntity.class,
                     holder.getBoundingBox().inflate(UNSTABLE_CORE_RADIUS))) {
                 if (nearby != holder) {
-                    SecondaryDamage.deal(nearby, level.damageSources().magic(), UNSTABLE_CORE_SPLASH_DAMAGE);
+                    SecondaryDamage.deal(nearby, SecondaryDamage.creditedTo(holder, level.damageSources().magic()),
+                            UNSTABLE_CORE_SPLASH_DAMAGE);
                 }
             }
         }
@@ -3063,7 +3067,7 @@ public final class ForgeweaveTraits {
                 LivingEntity breaker, boolean effective) {
             for (Direction direction : Direction.values()) {
                 BlockPos neighbor = pos.relative(direction);
-                if (level.getFluidState(neighbor).is(FluidTags.WATER)) {
+                if (level.getFluidState(neighbor).is(FluidTags.WATER) && AreaPermission.mayBreak(level, neighbor, breaker)) {
                     level.setBlockAndUpdate(neighbor, Blocks.AIR.defaultBlockState());
                 }
             }
@@ -3078,7 +3082,8 @@ public final class ForgeweaveTraits {
         @Override
         public void afterBlockBreak(ItemStack stack, ServerLevel level, BlockState state, BlockPos pos,
                 LivingEntity breaker, boolean effective) {
-            if (state.is(BlockTags.MINEABLE_WITH_PICKAXE) && level.getRandom().nextFloat() < MAGMAFORGE_CHANCE) {
+            if (state.is(BlockTags.MINEABLE_WITH_PICKAXE) && level.getRandom().nextFloat() < MAGMAFORGE_CHANCE
+                    && AreaPermission.mayPlace(level, pos, Blocks.LAVA.defaultBlockState(), breaker)) {
                 level.setBlockAndUpdate(pos, Blocks.LAVA.defaultBlockState());
             }
         }
@@ -3105,7 +3110,8 @@ public final class ForgeweaveTraits {
         public void afterBlockBreak(ItemStack stack, ServerLevel level, BlockState state, BlockPos pos,
                 LivingEntity breaker, boolean effective) {
             BlockPos above = pos.above();
-            if (level.getBlockState(above).is(Blocks.STONE) && level.getRandom().nextFloat() < FALLOUT_MUTATE_CHANCE) {
+            if (level.getBlockState(above).is(Blocks.STONE) && level.getRandom().nextFloat() < FALLOUT_MUTATE_CHANCE
+                    && AreaPermission.mayReplace(level, above, Blocks.DEEPSLATE.defaultBlockState(), breaker)) {
                 level.setBlockAndUpdate(above, Blocks.DEEPSLATE.defaultBlockState());
             }
         }
@@ -3471,7 +3477,8 @@ public final class ForgeweaveTraits {
                 BlockPos neighbor = pos.relative(direction);
                 BlockState neighborState = level.getBlockState(neighbor);
                 if (!neighborState.isAir() && neighborState.is(BlockTags.MINEABLE_WITH_PICKAXE)
-                        && level.getRandom().nextFloat() < QUAKECRUMBLE_CHANCE) {
+                        && level.getRandom().nextFloat() < QUAKECRUMBLE_CHANCE
+                        && AreaPermission.mayBreak(level, neighbor, breaker)) {
                     level.destroyBlock(neighbor, true, breaker);
                 }
             }
@@ -3501,10 +3508,17 @@ public final class ForgeweaveTraits {
             double x = entity.getX() + (random.nextDouble() - 0.5) * 2 * RIFTSTEP_RANGE;
             double y = entity.getY() + (random.nextDouble() - 0.5) * 2 * RIFTSTEP_RANGE;
             double z = entity.getZ() + (random.nextDouble() - 0.5) * 2 * RIFTSTEP_RANGE;
-            if (entity.randomTeleport(x, y, z, false)) {
+            if (askedTeleport(entity, x, y, z, false)) {
                 return;
             }
         }
+    }
+
+    /** {@code LivingEntity#randomTeleport}, asked for first with the event of vanilla's own, the chorus fruit. */
+    private static boolean askedTeleport(LivingEntity entity, double x, double y, double z, boolean effects) {
+        EntityTeleportEvent.ChorusFruit event = EventHooks.onChorusFruitTeleport(entity, x, y, z);
+        return !event.isCanceled()
+                && entity.randomTeleport(event.getTargetX(), event.getTargetY(), event.getTargetZ(), effects);
     }
 
     private static final int DREADGRIP_TICKS = 60;

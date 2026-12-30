@@ -1,5 +1,8 @@
 package dev.gkissel.forgeweave.combat;
 
+import org.jetbrains.annotations.Nullable;
+
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 
@@ -34,5 +37,19 @@ public final class SecondaryDamage {
             target.lastHurt += lastHurt;
         }
         return hit;
+    }
+
+    /**
+     * {@code source} as {@code author}'s doing. Without a name on it, damage passes PvP rules and every mod that
+     * asks who dealt it. Nothing carried it, so it pushes nobody away from the author and runs none of the traits
+     * of what the author holds. The death message stays the one {@code source} has.
+     */
+    public static DamageSource creditedTo(@Nullable LivingEntity author, DamageSource source) {
+        return new DamageSource(source.typeHolder(), null, author) {
+            @Override
+            public Component getLocalizedDeathMessage(LivingEntity dead) {
+                return source.getLocalizedDeathMessage(dead);
+            }
+        };
     }
 }

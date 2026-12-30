@@ -352,7 +352,13 @@ public final class SpearAttack implements ToolUseAction {
         float health = living == null ? 0.0F : living.getHealth();
         Vec3 motion = target.getDeltaMovement();
         float damage = EnchantmentHelper.modifyDamage(level, stack, target, source, base);
-        boolean hurt = damages && target.hurt(source, damage);
+        boolean hurt;
+        try (Refusal refusal = Refusal.watch(player, target, source)) {
+            hurt = damages && target.hurt(source, damage);
+            if (refusal.refused()) {
+                return false;
+            }
+        }
         if (knocksBack) {
             knockBack(player, stack, target, source);
         }

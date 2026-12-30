@@ -35,10 +35,12 @@ import dev.gkissel.forgeweave.item.ToolItem;
  *   <li>One seed from the drops goes back into the ground and the rest drop: upstream pulls the
  *       first {@code IPlantable} out of the drop list and re-plants it. 1.21's equivalent of "the
  *       thing this block is grown from" is {@code Block#getCloneItemStack}, which is what
- *       {@link #replant} matches against.
+ *       {@link #takeSeed} matches against.
  *   <li>Anything harvestable that cannot be re-planted (sugar cane) is simply broken and dropped.
  *   <li>Each harvested block costs the tool 1 durability, upstream's own
  *       {@code ToolHelper.damageTool(stack, 1, player)}.
+ *   <li>Each block is asked for on its own ({@link AreaPermission}), the clicked one too, and one that is
+ *       refused stays as it was and costs nothing.
  * </ul>
  *
  * <p>Shearing is not here: the kama shears entities in {@code KamaItem#interactLivingEntity} and
@@ -101,10 +103,25 @@ public final class CropHarvest {
             return false;
         }
         if (level instanceof ServerLevel serverLevel) {
+            if (!AreaPermission.mayBreak(serverLevel, pos, player)) {
+                return false;
+            }
             List<ItemStack> drops = Block.getDrops(state, serverLevel, pos, null, player, tool);
-            boolean replanted = replant(serverLevel, pos, state, drops);
-            if (!replanted) {
-                serverLevel.destroyBlock(pos, false);
+            BlockState young = state.getBlock().defaultBlockState();
+            boolean replanted = takeSeed(serverLevel, pos, state, drops);
+            if (replanted && !AreaPermission.mayPlace(serverLevel, pos, young, player)) {
+                return false;
+            }
+            boolean captured = serverLevel.captureBlockSnapshots;
+            serverLevel.captureBlockSnapshots = false; // both questions are answered, see the class javadoc
+            try {
+                if (replanted) {
+                    serverLevel.setBlockAndUpdate(pos, young);
+                } else {
+                    serverLevel.destroyBlock(pos, false);
+                }
+            } finally {
+                serverLevel.captureBlockSnapshots = captured;
             }
             for (ItemStack drop : drops) {
                 Block.popResource(serverLevel, pos, drop);
@@ -113,7 +130,7 @@ public final class CropHarvest {
             // state it already had (its AGE growth-timer resets to the same 0 it started at), so
             // nothing actually changed and the swing is free. A replanted wheat/nether wart always
             // moves to a different age, so this never skips their charge.
-            if (!replanted || !state.equals(state.getBlock().defaultBlockState())) {
+            if (!replanted || !state.equals(young)) {
                 tool.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
             }
             // M7-3 (issue #920, docs/SCOPE.md D-M7-10): upstream's onScythe grant, ModToolLeveling
@@ -141,11 +158,11 @@ public final class CropHarvest {
     }
 
     /**
-     * Puts one seed back in the ground and takes it out of {@code drops}, upstream's
+     * Takes the one seed that goes back in the ground out of {@code drops}, upstream's
      * {@code doHarvestCrop}. Returns false when this block has no seed among its drops, which is the
      * signal to break it instead.
      */
-    private static boolean replant(ServerLevel level, BlockPos pos, BlockState state, List<ItemStack> drops) {
+    private static boolean takeSeed(ServerLevel level, BlockPos pos, BlockState state, List<ItemStack> drops) {
         ItemStack seed = state.getBlock().getCloneItemStack(level, pos, state);
         if (seed.isEmpty()) {
             return false;
@@ -154,7 +171,6 @@ public final class CropHarvest {
             if (drop.is(seed.getItem())) {
                 drop.shrink(1);
                 drops.removeIf(ItemStack::isEmpty);
-                level.setBlockAndUpdate(pos, state.getBlock().defaultBlockState());
                 return true;
             }
         }

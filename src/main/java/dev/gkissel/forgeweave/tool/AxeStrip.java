@@ -3,6 +3,7 @@ package dev.gkissel.forgeweave.tool;
 import java.util.List;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -82,7 +83,7 @@ public final class AxeStrip {
         if (wantsToRaiseAShield(context, player)) {
             return InteractionResult.PASS;
         }
-        InteractionResult result = transformOne(context);
+        InteractionResult result = transformOne(context, false);
         if (player == null) {
             return result;
         }
@@ -92,7 +93,7 @@ public final class AxeStrip {
             if (ToolItem.isBroken(stack)) {
                 break;
             }
-            InteractionResult extra = transformOne(contextAt(context, pos));
+            InteractionResult extra = transformOne(contextAt(context, pos), true);
             if (!result.consumesAction()) {
                 result = extra;
             }
@@ -105,7 +106,7 @@ public final class AxeStrip {
      * durability, or {@link InteractionResult#PASS} if none does. Issue #575's original body, now
      * {@link #transformAt}'s per-block step.
      */
-    private static InteractionResult transformOne(UseOnContext context) {
+    private static InteractionResult transformOne(UseOnContext context, boolean extra) {
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
         Player player = context.getPlayer();
@@ -114,6 +115,9 @@ public final class AxeStrip {
             BlockState transformed = state.getToolModifiedState(context, transform.ability(), false);
             if (transformed == null) {
                 continue;
+            }
+            if (extra && !allowed(context, transformed)) {
+                return InteractionResult.PASS;
             }
             level.playSound(player, pos, transform.sound(), SoundSource.BLOCKS, 1.0F, 1.0F);
             if (transform.particles() != NO_PARTICLES) {
@@ -135,6 +139,16 @@ public final class AxeStrip {
     private static boolean wantsToRaiseAShield(UseOnContext context, Player player) {
         return player != null && context.getHand() == InteractionHand.MAIN_HAND
                 && ReplacedGear.usable(player, player.getOffhandItem()).canPerformAction(ItemAbilities.SHIELD_BLOCK) && !player.isSecondaryUseActive();
+    }
+
+    /**
+     * Whether the click may also change {@code context}'s block, which is not the one the player clicked. NeoForge
+     * asks for the whole area at once when the click is over, but that question names the clicked block alone.
+     */
+    private static boolean allowed(UseOnContext context, BlockState result) {
+        return !(context.getLevel() instanceof ServerLevel level) || context.getPlayer() == null
+                || AreaPermission.mayUseItemOn(context.getPlayer(), context.getHand(), context.getClickedPos(), context.getClickedFace())
+                        && AreaPermission.mayPlace(level, context.getClickedPos(), result, context.getPlayer());
     }
 
     /** The same click, moved to another block of the area: same hand, same stack, same face. */

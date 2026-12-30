@@ -2,6 +2,7 @@ package dev.gkissel.forgeweave.tool;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -66,7 +67,7 @@ public final class ShovelPath {
         Level level = context.getLevel();
         BlockPos origin = context.getClickedPos();
         ItemStack stack = context.getItemInHand();
-        InteractionResult result = flattenOne(context);
+        InteractionResult result = flattenOne(context, false);
 
         Block flattened = level.getBlockState(origin).getBlock();
         Player player = context.getPlayer();
@@ -77,7 +78,7 @@ public final class ShovelPath {
             if (ToolItem.isBroken(stack)) {
                 break;
             }
-            InteractionResult extra = flattenOne(contextAt(context, pos));
+            InteractionResult extra = flattenOne(contextAt(context, pos), true);
             if (!result.consumesAction()) {
                 result = extra;
             }
@@ -90,7 +91,7 @@ public final class ShovelPath {
      * above is clear, else douse a campfire, else pass -- and never through the block's own bottom
      * face.
      */
-    private static InteractionResult flattenOne(UseOnContext context) {
+    private static InteractionResult flattenOne(UseOnContext context, boolean extra) {
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
         BlockState state = level.getBlockState(pos);
@@ -99,17 +100,15 @@ public final class ShovelPath {
         }
         Player player = context.getPlayer();
         BlockState flattened = state.getToolModifiedState(context, ItemAbilities.SHOVEL_FLATTEN, false);
-        BlockState result = null;
-        if (flattened != null && level.getBlockState(pos.above()).isAir()) {
-            level.playSound(player, pos, SoundEvents.SHOVEL_FLATTEN, SoundSource.BLOCKS, 1.0F, 1.0F);
-            result = flattened;
-        } else if ((result = state.getToolModifiedState(context, ItemAbilities.SHOVEL_DOUSE, false)) != null) {
-            if (!level.isClientSide()) {
-                level.levelEvent(null, 1009, pos, 0);
-            }
-        }
-        if (result == null) {
+        boolean flattens = flattened != null && level.getBlockState(pos.above()).isAir();
+        BlockState result = flattens ? flattened : state.getToolModifiedState(context, ItemAbilities.SHOVEL_DOUSE, false);
+        if (result == null || extra && !allowed(context, result)) {
             return InteractionResult.PASS;
+        }
+        if (flattens) {
+            level.playSound(player, pos, SoundEvents.SHOVEL_FLATTEN, SoundSource.BLOCKS, 1.0F, 1.0F);
+        } else if (!level.isClientSide()) {
+            level.levelEvent(null, 1009, pos, 0);
         }
         if (!level.isClientSide) {
             level.setBlock(pos, result, 11);
@@ -125,6 +124,16 @@ public final class ShovelPath {
             }
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    /**
+     * Whether the click may also change {@code context}'s block, which is not the one the player clicked. NeoForge
+     * asks for the whole area at once when the click is over, but that question names the clicked block alone.
+     */
+    private static boolean allowed(UseOnContext context, BlockState result) {
+        return !(context.getLevel() instanceof ServerLevel level) || context.getPlayer() == null
+                || AreaPermission.mayUseItemOn(context.getPlayer(), context.getHand(), context.getClickedPos(), context.getClickedFace())
+                        && AreaPermission.mayPlace(level, context.getClickedPos(), result, context.getPlayer());
     }
 
     /** The same click, moved to another block of the area: same hand, same stack, same face. */
