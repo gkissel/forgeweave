@@ -185,6 +185,23 @@ README's Gaps section says why each one isn't automated:
 On 26.1.2, Draconic Evolution, Create and Immersive Engineering have no build, so line 129's Draconic
 half is skipped and line 194 checks `enderIoRecipes` only.
 
+## Fabric
+
+The Fabric jar goes out as a beta, from a `fabric/<minecraft-version>` branch, through `.github/workflows/release-fabric.yml`. Tags look like this:
+
+```text
+mc26.4.1-fabric-v1.4.0-beta.1
+```
+
+- The version is the NeoForge version the branch has the content of, or the next one if it is ahead of the last release, and then `-beta.<n>`. Start again at `beta.1` for each version.
+- The `mc*-v*` tag ruleset covers these tags too, so they cannot be moved or deleted. No NeoForge tag has `-fabric-` in it, and `release.yml` leaves tags that do alone.
+- The workflow builds the jar, runs the Fabric GameTests, and only then publishes to Modrinth, CurseForge and a GitHub prerelease of its own. Loader Fabric, version type beta, Fabric API as a required dependency. It never touches a NeoForge release.
+- `scripts/fabric-release-version.sh` refuses a tag that is not a beta or not for the branch's Minecraft version.
+- `docs/fabric-beta-notes.md` is the changelog players read. Keep it true, and add what changed since the last beta.
+- A pull request that changes the workflow or the notes rehearses everything up to the publishing.
+
+Push each tag in its own `git push`, as below. Before the first beta, and whenever the mixins changed, run `scripts/fabric-client-headless.sh`, the same with `--harness`, and `scripts/compat/play/play.py survival --guest` with the built jar.
+
 ## Publishing
 
 From the branch or commit being released:

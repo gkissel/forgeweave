@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "minecraft:item/bucket"
+      },
+      {
+        "type": "forgeweave:masked_fluid",
+        "fluid": "minecraft:lava",
+        "mask": "forgeweave:item/mask/bucket_fluid"
+      }
+    ]
+  }
+}
