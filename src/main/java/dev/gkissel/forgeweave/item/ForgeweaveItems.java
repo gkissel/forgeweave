@@ -16,6 +16,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.StandingAndWallBlockItem;
 import net.minecraft.world.level.block.Block;
 
@@ -842,6 +843,13 @@ public final class ForgeweaveItems {
     // (data/forgeweave/loot_modifiers/necrotic_bone.json).
     public static final DeferredItem<Item> NECROTIC_BONE = ITEMS.registerItem("necrotic_bone",
             p -> new DescribedItem(p, modifierReagentTooltip("necrotic")));
+
+    // #1500 -- what Vital's levels 2 and 3 are paid with. Neither has a recipe: strong mobs and bosses
+    // drop them, see modifier.VitalHearts. The second one is worth a boss, so lava does not burn it.
+    public static final DeferredItem<Item> FERAL_HEART = ITEMS.registerItem("feral_heart",
+            p -> new DescribedItem(p.rarity(Rarity.UNCOMMON), heartTooltip("feral_heart")));
+    public static final DeferredItem<Item> SOVEREIGN_HEART = ITEMS.registerItem("sovereign_heart",
+            p -> new DescribedItem(p.rarity(Rarity.RARE).fireResistant(), heartTooltip("sovereign_heart")));
     // #438 -- the Width++/Height++ reagents (upstream TinkerCommons' matExpanderW/matExpanderH,
     // materials sheet meta 12 and 13). Registry paths kept as upstream's own, which carry no
     // avoided-vocabulary problem; the player-facing names are "Expander (Horizontal)"/"(Vertical)",
@@ -850,6 +858,15 @@ public final class ForgeweaveItems {
             p -> new DescribedItem(p, modifierReagentTooltip("harvest_width")));
     public static final DeferredItem<Item> EXPANDER_H = ITEMS.registerItem("expander_h",
             p -> new DescribedItem(p, modifierReagentTooltip("harvest_height")));
+
+    /** What the heart does, where it comes from, and where it is used. */
+    private static String[] heartTooltip(String name) {
+        return new String[] {
+                "tooltip.forgeweave." + name,
+                "tooltip.forgeweave." + name + ".source",
+                "tooltip.forgeweave.reagent.tool_station"
+        };
+    }
 
     /**
      * Issue #783: the three-line hover text every modifier reagent above shares -- the modifier's

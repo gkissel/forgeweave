@@ -56,6 +56,8 @@ public final class ForgeweaveDataGenerators {
         generator.addProvider(event.includeServer(),
                 new ForgeweaveDamageTypeTagsProvider(output, lookupProvider, existingFileHelper));
         generator.addProvider(event.includeServer(),
+                new ForgeweaveEntityTypeTagsProvider(output, lookupProvider, existingFileHelper)); // #1500
+        generator.addProvider(event.includeServer(),
                 new ForgeweaveFluidTagsProvider(output, lookupProvider, existingFileHelper)); // #992
         // The advancement tree, and the pack.mcmeta overlays that re-hang it when content is off. A
         // provider of its own because vanilla's writes no neoforge:conditions.

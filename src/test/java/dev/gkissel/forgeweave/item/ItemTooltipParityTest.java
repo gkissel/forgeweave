@@ -191,6 +191,16 @@ class ItemTooltipParityTest {
         }
     }
 
+    /** Issue #1500: a heart says which level it buys, who drops it and where it is used. */
+    @Test
+    void vitalsHeartsSayWhatTheyDoAndWhoDropsThem() {
+        for (DeferredItem<Item> heart : List.of(ForgeweaveItems.FERAL_HEART, ForgeweaveItems.SOVEREIGN_HEART)) {
+            String key = "tooltip.forgeweave." + heart.getId().getPath();
+            assertEquals(List.of(reagentLine(key), reagentLine(key + ".source"),
+                    reagentLine("tooltip.forgeweave.reagent.tool_station")), hover(stackOf(heart)), key);
+        }
+    }
+
     /** Silky Cloth is Silky Jewel's crafting precursor, not a modifier reagent of its own. */
     @Test
     void silkyClothNamesWhatItsGroundInto() {

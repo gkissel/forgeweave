@@ -2231,7 +2231,7 @@ public final class ForgeweaveModifiers {
      */
     public static Set<ResourceLocation> extraInfoIds() {
         return Set.of(HASTE_ID, SMITE_ID, BANE_ID, FIERY_ID, NECROTIC_ID, REINFORCED_ID, SHULKING_ID,
-                MENDING_MOSS_ID, BLASTING_ID, SURGEBOUND_ID, RAYWARD_ID);
+                MENDING_MOSS_ID, BLASTING_ID, SURGEBOUND_ID, RAYWARD_ID, WornModifiers.VITAL_ID);
     }
 
     /**
@@ -2306,6 +2306,10 @@ public final class ForgeweaveModifiers {
             return List.of(Component.translatable(key,
                     StationText.formatPercent(surgeboundCapacityFraction(level)),
                     StationText.formatPercent(surgeboundSpeedFraction(level))));
+        }
+        if (WornModifiers.VITAL_ID.equals(id)) {
+            return List.of(Component.translatable(key,
+                    StationText.formatNumber((float) WornModifiers.vitalHealth(level))));
         }
         if (RAYWARD_ID.equals(id)) {
             // Issue #994: how much radiation this level's lining blocks.

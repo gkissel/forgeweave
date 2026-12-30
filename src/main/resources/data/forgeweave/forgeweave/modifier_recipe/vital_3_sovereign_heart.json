@@ -1,0 +1,9 @@
+{
+  "modifier": "forgeweave:vital",
+  "reagent": {
+    "item": "forgeweave:sovereign_heart"
+  },
+  "cost": 1,
+  "max_level": 3,
+  "requires_level": 2
+}

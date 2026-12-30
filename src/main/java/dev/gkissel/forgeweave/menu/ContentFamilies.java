@@ -18,6 +18,7 @@ import dev.gkissel.forgeweave.item.PartItem;
 import dev.gkissel.forgeweave.item.SlimeSlingItem;
 import dev.gkissel.forgeweave.item.ToolItem;
 import dev.gkissel.forgeweave.material.MaterialFamily;
+import dev.gkissel.forgeweave.modifier.VitalHearts;
 import dev.gkissel.forgeweave.tool.ToolConstants;
 
 /**
@@ -140,6 +141,9 @@ public final class ContentFamilies {
         }
         if (item instanceof BlockItem blockItem && ForgeweaveBlocks.isDecorativeSeared(blockItem.getBlock())) {
             return ForgeweaveConfig.enabled(ForgeweaveConfig.DECORATIVE_SEARED_BLOCKS);
+        }
+        if (item == ForgeweaveItems.FERAL_HEART.get() || item == ForgeweaveItems.SOVEREIGN_HEART.get()) {
+            return VitalHearts.enabled();
         }
         ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
         if (!id.getNamespace().equals(Forgeweave.MODID)) {

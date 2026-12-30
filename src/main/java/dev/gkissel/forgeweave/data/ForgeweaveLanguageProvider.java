@@ -169,6 +169,11 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("forgeweave.configuration.clearGlassPanes", "Clear Glass Panes");
         add("forgeweave.configuration.decorativeSearedBlocks", "Decorative Seared Blocks");
         add("forgeweave.configuration.searedLooks", "Seared Block Looks");
+        add("forgeweave.configuration.vitalHearts", "Vital Hearts");
+        add("forgeweave.configuration.vitalHealthPerLevel", "Vital Health per Level");
+        add("forgeweave.configuration.feralHeartChance", "Feral Heart Chance");
+        add("forgeweave.configuration.feralHeartLootingBonus", "Feral Heart Looting Bonus");
+        add("forgeweave.configuration.sovereignHeartChance", "Sovereign Heart Chance");
         add("forgeweave.configuration.modernMaterials", "Modern Materials");
         add("forgeweave.configuration.trackBMaterials", "Track B Materials");
         add("forgeweave.configuration.draconicFusion", "Draconic Evolution Fusion Upgrades");
@@ -1022,6 +1027,19 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         addItem(ForgeweaveItems.EXTRA_MODIFIER, "Extra Modifier");
         addItem(ForgeweaveItems.NECROTIC_BONE, "Necrotic Bone"); // #429
 
+        // #1500 -- Vital's two hearts. The heart.* lines are the recipe viewers' information page, which
+        // fills in the mobs of the entity tag and the server's chances.
+        addItem(ForgeweaveItems.FERAL_HEART, "Feral Heart");
+        add("tooltip.forgeweave.feral_heart", "Raises Vital from level 1 to level 2.");
+        add("tooltip.forgeweave.feral_heart.source", "Dropped by wither skeletons and other strong mobs.");
+        addItem(ForgeweaveItems.SOVEREIGN_HEART, "Sovereign Heart");
+        add("tooltip.forgeweave.sovereign_heart", "Raises Vital from level 2 to level 3.");
+        add("tooltip.forgeweave.sovereign_heart.source", "Dropped by bosses and the Warden.");
+        add("tooltip.forgeweave.heart.mobs", "Dropped by: %s.");
+        add("tooltip.forgeweave.heart.chance", "Chance: %s. Looting does not change it.");
+        add("tooltip.forgeweave.heart.chance_looting", "Chance: %s, plus %s per level of Looting.");
+        add("tooltip.forgeweave.heart.player", "It only drops if a player hit the mob in the 5 seconds before it died.");
+
         // #438 -- the two expanders, names ported from upstream 1.12's
         // item.materials.expander_w.name / item.materials.expander_h.name (NOTICE.md).
         addItem(ForgeweaveItems.EXPANDER_W, "Expander (Horizontal)");
@@ -1180,6 +1198,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("gui.forgeweave.planner.title_says.apotheosis_sockets_disabled", "Gem sockets are off");
         add("gui.forgeweave.planner.title_says.unsupported_tool", "Doesn't fit this item");
         add("gui.forgeweave.planner.title_says.surgebound_out_of_order", "Wrong crystal order");
+        add("gui.forgeweave.planner.title_says.needs_level", "Needs a lower level");
+        add("gui.forgeweave.planner.title_says.next_level_reagent", "Takes another item");
         add("gui.forgeweave.planner.title_says.unavailable", "Not in this world");
         add("gui.forgeweave.planner.title_says.not_a_code", "Not a blueprint code");
         add("gui.forgeweave.planner.title_says.unknown_tool", "Unknown tool");
@@ -1339,6 +1359,10 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("gui.forgeweave.modifier.incompatible_trait", "Modifier %s can not be used together with trait %s");
         add("gui.forgeweave.modifier.incompatible_modifiers", "Modifiers %s and %s cannot be applied together");
         add("gui.forgeweave.modifier.incompatible_enchantment", "Modifier %s cannot be combined with enchantment %s");
+        // Issue #1500: a recipe with requires_level on an item that is not there yet, and a reagent whose own
+        // recipe is used up while another one still goes higher.
+        add("gui.forgeweave.modifier.needs_level", "%s has to be at level %s on this item first.");
+        add("gui.forgeweave.modifier.next_level_reagent", "%s takes a different item for level %s.");
         // Issue #996: surgebound's crystal ladder refuses a level out of sequence.
         add("gui.forgeweave.modifier.surgebound_out_of_order",
                 "Surgebound must be applied in crystal order: this tool needs level %s next, not %s.");
@@ -2410,8 +2434,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("modifier.forgeweave.toughened.description", "Adds 1 armor toughness per level, up to 2 levels a "
                 + "piece: 8 across a full set.");
         add("modifier.forgeweave.vital.name", "Vital");
-        add("modifier.forgeweave.vital.description", "Raises your max health by 2, which is 1 heart, and by 8 "
-                + "with a full set. The new hearts start empty.");
+        add("modifier.forgeweave.vital.description", "Raises your max health by %s per level, and by %s per level "
+                + "with a full set. 2 health is 1 heart. The new hearts start empty.");
+        add("modifier.forgeweave.vital.extra", "Max Health: +%s");
         add("modifier.forgeweave.swift.name", "Swift");
         add("modifier.forgeweave.swift.description", "You move 10% faster per level, 30% at level 3. Every 16 "
                 + "sugar is a level.");
@@ -3945,7 +3970,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                         + "reduce one kind of damage, stacking across the worn set up to a cap; Knockback "
                         + "Resistance keeps you on your feet; Thorns hurts whatever hits you.\n\n"
                         + "Plated, Toughened and Vital make any piece sturdier, and Gilded keeps "
-                        + "piglins calm. The rest fit one piece each. Helmet: Deep Breath and Guarded "
+                        + "piglins calm. Vital goes up to level 3 with the hearts of strong mobs and bosses. The rest fit one piece each. Helmet: Deep Breath and Guarded "
                         + "Gaze. Chestplate: Buoyant. Leggings: Swift and Springy. Boots: High Step, "
                         + "Soft Landing and Tidewalker.\n\nThe "
                         + "general modifiers (Reinforced, Mending Moss, Soulbound and the extra "
@@ -4921,8 +4946,10 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 "+1 armor toughness per level", "Costs 1 netherite scrap per level", "Fits any armor piece",
                 "Up to 2 levels", "Costs 1 modifier slot per level");
         modifierEffects("vital",
-                "+2 max health, or 1 heart", "Costs 1 golden apple", "Fits any armor piece",
-                "Maximum of 1 level per piece", "Costs 1 modifier slot");
+                "+2 max health, or 1 heart, per level",
+                "Level 1 costs 1 golden apple, level 2 a Feral Heart and level 3 a Sovereign Heart",
+                "Strong mobs sometimes drop a Feral Heart, bosses and the Warden drop a Sovereign Heart",
+                "Fits any armor piece", "Up to 3 levels", "Costs 1 modifier slot per level");
         modifierEffects("swift",
                 "+10% movement speed per level", "Costs 16 sugar per level", "Only fits leggings, heavy or light",
                 "Up to 3 levels", "Costs 1 modifier slot per level");

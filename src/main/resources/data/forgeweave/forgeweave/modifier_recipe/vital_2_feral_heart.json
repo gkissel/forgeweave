@@ -1,0 +1,9 @@
+{
+  "modifier": "forgeweave:vital",
+  "reagent": {
+    "item": "forgeweave:feral_heart"
+  },
+  "cost": 1,
+  "max_level": 2,
+  "requires_level": 1
+}

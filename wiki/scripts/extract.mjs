@@ -661,8 +661,10 @@ for (const id of modifierIds) {
 		if (local(recipe.modifier) !== id) continue;
 		const reagents = recipe.reagents ?? [{ ingredient: recipe.reagent }];
 		const total = recipe.max_level;
-		const perLevel = id.startsWith('surgebound') ? 1 : total / levels;
-		if (levels && !recipe.cost_per_level && !special[id] && id !== 'surgebound' && !Number.isInteger(perLevel)) problem(`modifier ${id}: ${total} units do not divide into ${levels} levels (${name})`);
+		// Surgebound and Vital take another item for each level, one recipe a level.
+		const ladder = id === 'surgebound' || Object.values(recipeSets.get(reference.mc)).some((r) => local(r.modifier) === id && r.requires_level);
+		const perLevel = ladder ? 1 : total / levels;
+		if (levels && !recipe.cost_per_level && !special[id] && !ladder && !Number.isInteger(perLevel)) problem(`modifier ${id}: ${total} units do not divide into ${levels} levels (${name})`);
 		const options = [];
 		for (const r of reagents) {
 			const units = r.units ?? 1;

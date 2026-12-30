@@ -49,6 +49,7 @@ import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 import dev.gkissel.forgeweave.menu.ForgeweaveMenus;
 import dev.gkissel.forgeweave.menu.PartBuilderMenu;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
+import dev.gkissel.forgeweave.modifier.VitalHearts;
 
 /**
  * JEI integration (docs/SCOPE.md M1 issue #11): three display-only recipe categories -- part
@@ -259,6 +260,9 @@ public final class ForgeweaveJeiPlugin implements IModPlugin {
         if (content.mendingMossInfo()) {
             registration.addIngredientInfo(ForgeweaveItems.MENDING_MOSS.get(),
                     Component.translatable("tooltip.forgeweave.mending_moss.source"));
+            for (VitalHearts heart : VitalHearts.obtainable()) {
+                registration.addIngredientInfo(heart.item(), heart.source().toArray(Component[]::new));
+            }
         }
     }
 

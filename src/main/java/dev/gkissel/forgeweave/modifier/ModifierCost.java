@@ -72,7 +72,7 @@ public record ModifierCost(List<ModifierRecipe> recipes, int from, int to) {
         while (at < to) {
             int current = at;
             List<ModifierRecipe> open = recipes.stream()
-                    .filter(recipe -> recipe.maxLevel() > current)
+                    .filter(recipe -> recipe.maxLevel() > current && recipe.requiresLevel() <= current)
                     .filter(recipe -> behavior == null
                             || behavior.outOfOrderRefusal(current, recipe.maxLevel()).isEmpty())
                     .toList();

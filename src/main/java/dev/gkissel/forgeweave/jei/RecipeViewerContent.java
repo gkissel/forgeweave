@@ -32,6 +32,7 @@ import dev.gkissel.forgeweave.material.MaterialFamily;
 import dev.gkissel.forgeweave.menu.ContentFamilies;
 import dev.gkissel.forgeweave.modifier.EmbossingRecipe;
 import dev.gkissel.forgeweave.modifier.ModifierRecipe;
+import dev.gkissel.forgeweave.modifier.VitalHearts;
 import dev.gkissel.forgeweave.modifier.WorktableRecipe;
 import dev.gkissel.forgeweave.recipe.AlloyRecipe;
 import dev.gkissel.forgeweave.recipe.CoreTransformRecipe;
@@ -160,7 +161,8 @@ public record RecipeViewerContent(
                 basin,
                 casterPages.seared(),
                 casterPages.alloy(),
-                modifiers ? ModifierApplicationRecipes.build(entries(registries, ModifierRecipe.REGISTRY)) : List.of(),
+                modifiers ? ModifierApplicationRecipes.build(entries(registries, ModifierRecipe.REGISTRY)).stream()
+                        .filter(VitalHearts::allows).toList() : List.of(),
                 // #165: embossing is one of the things `modifiers` covers (maintainer decision:
                 // everything that alters a tool at the station beyond repair and part exchange).
                 modifiers ? EmbossingRecipes.build(entries(registries, EmbossingRecipe.REGISTRY), materials) : List.of(),

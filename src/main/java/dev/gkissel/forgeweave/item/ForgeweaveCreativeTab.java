@@ -275,6 +275,8 @@ public final class ForgeweaveCreativeTab {
         output.accept(ForgeweaveItems.SILKY_JEWEL.get());
         output.accept(ForgeweaveItems.EXTRA_MODIFIER.get());
         output.accept(ForgeweaveItems.NECROTIC_BONE.get());
+        output.accept(ForgeweaveItems.FERAL_HEART.get()); // #1500
+        output.accept(ForgeweaveItems.SOVEREIGN_HEART.get());
         output.accept(ForgeweaveItems.EXPANDER_W.get());
         output.accept(ForgeweaveItems.EXPANDER_H.get());
 

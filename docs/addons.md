@@ -242,6 +242,23 @@ Registering or defining a modifier does not put it within a player's reach. A mo
 }
 ```
 
+To make each level cost a different item, ship one recipe per level and add `requires_level`: the station refuses the item until the tool has that much of the modifier. It counts in the same units as `max_level`. This is Vital's second level:
+
+<!-- from src/main/resources/data/forgeweave/forgeweave/modifier_recipe/vital_2_feral_heart.json -->
+```json
+{
+  "modifier": "forgeweave:vital",
+  "reagent": {
+    "item": "forgeweave:feral_heart"
+  },
+  "cost": 1,
+  "max_level": 2,
+  "requires_level": 1
+}
+```
+
+The entity tags `forgeweave:drops_feral_heart` and `forgeweave:drops_sovereign_heart` say which mobs drop Vital's two hearts. A boss in `c:bosses` drops a Sovereign Heart without any extra work.
+
 Your addon supplies the `modifier.<ns>.<name>.name` and `.description` lang keys.
 
 There is no `ForgeweaveEvents.modifiers` KubeJS builder. That is deliberate (ADR-0004 item 3) and stays so until a pack author asks for one.

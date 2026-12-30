@@ -1,0 +1,13 @@
+{
+  "type": "neoforge:add_table",
+  "conditions": [
+    {
+      "condition": "minecraft:entity_properties",
+      "entity": "this",
+      "predicate": {
+        "type": "#forgeweave:drops_feral_heart"
+      }
+    }
+  ],
+  "table": "forgeweave:inject/feral_heart"
+}
