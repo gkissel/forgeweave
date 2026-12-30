@@ -835,11 +835,11 @@ def news(options):
         server = Server(folder / 'server', loader, [mod for mod in mods if loader == 'neoforge' or runs_on(mod, 'server')],
                         {'level-type': 'minecraft\\:flat', 'generate-structures': 'false', 'difficulty': 'easy'}).start()
         try:
-            ammo = re.sub(r'(durability|"minecraft:max_damage"):35', r'\1:350', saved_item('m653_tool_arrow'))
+            ammo = ','.join(f'{{Slot:{slot}b,{saved_item("m653_tool_arrow")}}}' for slot in range(1, 6))
             lines = ['gamerule advance_time false', 'gamerule advance_weather false', 'gamerule spawn_mobs false', 'time set noon', 'forceload add -32 -16 47 143',
                      'setblock 0 -60 20 crafting_table', 'setblock 2 -60 20 forgeweave:stencil_table', 'setblock 4 -60 20 forgeweave:part_builder',
                      'setblock 6 -60 20 forgeweave:tool_forge',
-                     f'setblock -20 -60 0 chest{{Items:[{{Slot:0b,{saved_item("m3_5_tool_longbow")}}},{{Slot:1b,{ammo}}}]}}',
+                     f'setblock -20 -60 0 chest{{Items:[{{Slot:0b,{saved_item("m3_5_tool_longbow")}}},{ammo}]}}',
                      *(f'summon pig {x} -60 8.5 {{NoAI:1b,PersistenceRequired:1b,Health:2f}}' for x in (-21.5, -19.5, -17.5))]
             for i, material in enumerate(WORN):
                 x = i // 3 * 6 + i % 3 * 2 + 1
