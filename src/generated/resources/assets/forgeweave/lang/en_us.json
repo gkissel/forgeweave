@@ -3418,7 +3418,7 @@
   "modifier.forgeweave.resonant.effect.2": "Up to 3 levels",
   "modifier.forgeweave.resonant.effect.3": "Costs 1 modifier slot per level",
   "modifier.forgeweave.resonant.name": "Resonant",
-  "modifier.forgeweave.riptide.description": "Hold right-click for 0.5 seconds in water or rain and let go to dash where you look. On dry ground it carries 50% as far.",
+  "modifier.forgeweave.riptide.description": "Hold right-click for 0.5 seconds in water or rain and let go to dash where you look. On dry ground it carries about 50% as far. The first one you run into takes a throw's damage, 8 with an all-iron trident.",
   "modifier.forgeweave.riptide.effect.0": "Each level dashes farther",
   "modifier.forgeweave.riptide.effect.1": "The trident can't be thrown any more",
   "modifier.forgeweave.riptide.effect.2": "On dry ground: costs 1 hunger and rests for 3 seconds, and only works standing on the ground",
