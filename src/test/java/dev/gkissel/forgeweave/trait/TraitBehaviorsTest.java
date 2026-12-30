@@ -114,6 +114,19 @@ class TraitBehaviorsTest {
                     + "\"radius\":4.0,\"release_fraction\":1.0}",
             "{\"behavior\":\"forgeweave:conditional_mining_speed\",\"condition\":\"sunlit\",\"bonus\":0.4,"
                     + "\"penalty\":0.1}",
+            // #1735.
+            "{\"behavior\":\"forgeweave:reserve_charge\",\"capacity\":3,\"recharge\":80,\"damage\":6.0}",
+            "{\"behavior\":\"forgeweave:empty_slot_speed\",\"per_slot\":0.03}",
+            "{\"behavior\":\"forgeweave:mend_other_gear\",\"cooldown\":60}",
+            "{\"behavior\":\"forgeweave:least_share\",\"damage\":0.5,\"damage_to_players\":0.25,\"mining\":0.5}",
+            "{\"behavior\":\"forgeweave:hit_wave\",\"hits\":5,\"window\":120,\"cooldown\":60,\"damage\":15.0,"
+                    + "\"radius\":3.0,\"max_targets\":6}",
+            "{\"behavior\":\"forgeweave:shorten_harmful_effects\",\"share\":0.12}",
+            "{\"behavior\":\"forgeweave:save_exhaustion\",\"share\":0.15}",
+            "{\"behavior\":\"forgeweave:delay_damage\",\"share\":0.08,\"duration\":80}",
+            "{\"behavior\":\"forgeweave:cap_blow\",\"health_share\":0.5,\"cut\":0.25}",
+            "{\"behavior\":\"forgeweave:low_health_burst\",\"health_share\":0.4,\"radius\":5.0,\"fire_seconds\":5,"
+                    + "\"knockback\":1.4,\"cooldown\":2400,\"cooldown_cut_per_piece\":600}",
             "{\"behavior\":\"forgeweave:shot_accuracy\",\"factor\":0.4,\"minimum_draw\":1.0}",
             "{\"behavior\":\"forgeweave:projectile_glide\",\"gravity_factor\":0.5}",
             "{\"behavior\":\"forgeweave:save_ammo\",\"chance\":0.25}" })
@@ -129,7 +142,7 @@ class TraitBehaviorsTest {
     /** Every registered behaviour id has a row above -- a new entry without a round-trip case fails here. */
     @Test
     void everyRegisteredBehaviorIsCoveredAbove() {
-        assertEquals(42, TraitBehaviors.ids().size(), "add a round-trip case for the new behaviour: " + TraitBehaviors.ids());
+        assertEquals(52, TraitBehaviors.ids().size(), "add a round-trip case for the new behaviour: " + TraitBehaviors.ids());
     }
 
     /**
