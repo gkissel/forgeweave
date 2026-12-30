@@ -7,6 +7,7 @@ import java.util.List;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
@@ -29,23 +30,31 @@ public class DuskCageItem extends Item {
         super(properties.stacksTo(1));
     }
 
-    /** Cages never stack anyway (their payloads differ), but the name has to name the captive. */
+    /** Names the captive: by its own name if it has one, and by its kind if not. */
     @Override
     public Component getName(ItemStack stack) {
         CapturedMob captured = stack.get(ForgeweaveDataComponents.CAPTURED_MOB.get());
         return captured == null
                 ? super.getName(stack)
-                : Component.translatable("item.forgeweave.dusk_cage.filled", captured.name());
+                : Component.translatable("item.forgeweave.dusk_cage.filled",
+                        captured.customName().<Component>map(Component::literal).orElseGet(captured::name));
     }
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
             Consumer<Component> tooltip, TooltipFlag flag) {
+        tooltip.accept(contents(stack).withStyle(ChatFormatting.GRAY));
+    }
+
+    /** The tooltip line. For a mob with its own name it says the kind as well, because the item name does not. */
+    static MutableComponent contents(ItemStack stack) {
         CapturedMob captured = stack.get(ForgeweaveDataComponents.CAPTURED_MOB.get());
-        Component line = captured == null
-                ? Component.translatable("tooltip.forgeweave.dusk_cage.empty")
-                : Component.translatable("tooltip.forgeweave.dusk_cage", captured.name());
-        tooltip.accept(line.copy().withStyle(ChatFormatting.GRAY));
+        if (captured == null) {
+            return Component.translatable("tooltip.forgeweave.dusk_cage.empty");
+        }
+        return captured.customName()
+                .map(name -> Component.translatable("tooltip.forgeweave.dusk_cage.named", captured.name(), name))
+                .orElseGet(() -> Component.translatable("tooltip.forgeweave.dusk_cage", captured.name()));
     }
 
     @Override
