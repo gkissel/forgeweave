@@ -1,0 +1,64 @@
+{
+    block: "forgeweave:end_core",
+    decoder: "block_entity",
+    expect: {
+        formed_at: 24000L,
+        id: "forgeweave:end_core",
+        melting: {
+            Items: [
+                {
+                    Slot: 0b,
+                    count: 1,
+                    id: "minecraft:iron_ingot"
+                }
+            ]
+        },
+        structure: {
+            interior_max: [I; 0, 1, 1],
+            interior_min: [I; 0, 0, 1]
+        },
+        tank: {
+            fluids: [
+                {
+                    amount: 1152,
+                    id: "forgeweave:molten_gold"
+                },
+                {
+                    amount: 576,
+                    id: "forgeweave:molten_copper"
+                }
+            ]
+        }
+    },
+    nbt: {
+        formed_at: 24000L,
+        id: "forgeweave:end_core",
+        melt_progress: [I; 0, 0],
+        melting: {
+            Items: [
+                {
+                    Slot: 0b,
+                    count: 1,
+                    id: "minecraft:iron_ingot"
+                }
+            ]
+        },
+        structure: {
+            interior_max: [I; 0, 1, 1],
+            interior_min: [I; 0, 0, 1]
+        },
+        tank: {
+            fluids: [
+                {
+                    amount: 1152,
+                    id: "forgeweave:molten_gold"
+                },
+                {
+                    amount: 576,
+                    id: "forgeweave:molten_copper"
+                }
+            ]
+        }
+    },
+    what: "Issue #1686: a formed End Core smeltery that remembers when it formed. Of two smelteries that share a wall, the one with the lower `formed_at` gives it its tier, so the wall keeps its look when the world loads again. A smeltery saved without the key loads as formed at 0."
+}

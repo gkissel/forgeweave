@@ -249,9 +249,14 @@ public class SlimeChannelGameTests {
             item.setDeltaMovement(Vec3.ZERO);
             item.lifespan = 10;
         }
+        ItemEntity untakeable = helper.spawnItem(Items.STICK, 3.5F, 1.1F, 3.5F);
+        untakeable.setDeltaMovement(Vec3.ZERO);
+        untakeable.setNeverPickUp();
+        untakeable.lifespan = 10;
         helper.runAfterDelay(60, () -> {
             helper.assertTrue(lost.isRemoved(), "an item on plain ground must despawn, or this test proves nothing");
             helper.assertFalse(kept.isRemoved(), "an item in a slime channel must not despawn");
+            helper.assertTrue(untakeable.isRemoved(), "a drop nobody can pick up must despawn in a slime channel too");
             helper.succeed();
         });
     }
