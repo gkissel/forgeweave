@@ -793,11 +793,14 @@ def upgrade(options):
         elif old != new:
             yield path, old, new
 
+    def states(block):
+        return re.findall(r"\('(\w+)', '(\w+)'\)", block)
+
     after, found = world(folder / 'server/world', 'forgeweave'), 0
     for place in {**before, **after}:
         for path, was, now in differ(before.get(place), after.get(place), f'{places.get(place.removeprefix("block entity "), "")} {place}'.strip()):
-            if place.startswith('block ') and was and now and now.startswith(was + '['):
-                print(f'new states: {path}: {now[:200]}')  # a block that had none
+            if place.startswith('block ') and was and now and was.split('[')[0] == now.split('[')[0] and set(states(was)) < set(states(now)):
+                print(f'new states: {path}: {now[:200]}')  # what it had is as it was
                 continue
             found += 1
             print(f'DIFFERS {path}: {str(was)[:200]} -> {str(now)[:200]}')
