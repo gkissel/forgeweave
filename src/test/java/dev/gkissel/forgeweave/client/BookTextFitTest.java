@@ -1,16 +1,20 @@
 package dev.gkissel.forgeweave.client;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
@@ -18,6 +22,7 @@ import java.util.stream.Stream;
 
 import javax.imageio.ImageIO;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -25,6 +30,8 @@ import com.mojang.serialization.JsonOps;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import net.minecraft.SharedConstants;
 import net.minecraft.core.RegistryAccess;
@@ -44,43 +51,83 @@ import dev.gkissel.forgeweave.material.Material;
  * other. {@code BookPaginationTest} already keeps text from running off the bottom of a leaf; this
  * is the sideways half.
  *
- * <p>Widths come from vanilla's own {@code ascii.png}, measured the way {@code BitmapProvider}
- * does it (the rightmost opaque column, plus one pixel of spacing) with the space provider's 4px
- * advance, so no client is needed and a wider translation fails here too.
+ * <p>Widths come from vanilla's own glyph sheets, measured the way {@code BitmapProvider} does it (the
+ * rightmost opaque column, plus one pixel of spacing) with the space provider's 4px advance, so no
+ * client is needed. Every shipped language is measured, since Portuguese runs longer than English.
  */
 class BookTextFitTest {
 
-    private static final int GLYPH = 8;
     private static final int SPACE_ADVANCE = 4;
-    private static final int[] ADVANCE = new int[128];
+    /** What Unifont gives a Chinese character: 16px at half scale, plus one of spacing. */
+    private static final int WIDE_ADVANCE = 9;
+    /** From here on the vanilla sheets have no glyphs of their own, and Unifont draws every one full width. */
+    private static final int FIRST_WIDE = 0x2E80;
+    private static final Map<Integer, Integer> ADVANCE = new HashMap<>();
     static JsonObject lang;
 
     @BeforeAll
-    static void loadGlyphsAndLang() throws IOException {
+    static void loadGlyphs() throws IOException {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
-        // Through a Minecraft class: the test runs as the forgeweave module, which cannot see another
-        // module's resources by its own class.
-        try (InputStream in = Bootstrap.class.getResourceAsStream("/assets/minecraft/textures/font/ascii.png")) {
-            assertNotNull(in, "vanilla ascii.png is not on the test classpath");
-            BufferedImage sheet = ImageIO.read(in);
-            for (int c = 0; c < ADVANCE.length; c++) {
-                int width = 0;
-                for (int col = GLYPH - 1; col >= 0 && width == 0; col--) {
-                    for (int row = 0; row < GLYPH; row++) {
-                        int argb = sheet.getRGB((c % 16) * GLYPH + col, (c / 16) * GLYPH + row);
-                        if ((argb >>> 24) != 0) {
-                            width = col + 1;
-                            break;
-                        }
-                    }
-                }
-                ADVANCE[c] = width + 1;
+        ADVANCE.put((int) ' ', SPACE_ADVANCE);
+        for (JsonElement entry : JsonParser.parseString(new String(vanilla("font/include/default.json"),
+                StandardCharsets.UTF_8)).getAsJsonObject().getAsJsonArray("providers")) {
+            JsonObject provider = entry.getAsJsonObject();
+            if (provider.get("type").getAsString().equals("bitmap")) {
+                measure(provider);
             }
         }
-        ADVANCE[' '] = SPACE_ADVANCE;
-        lang = JsonParser.parseString(Files.readString(projectRoot()
-                .resolve("src/generated/resources/assets/forgeweave/lang/en_us.json"), StandardCharsets.UTF_8))
+    }
+
+    private static byte[] vanilla(String asset) throws IOException {
+        // Through a Minecraft class: the test runs as the forgeweave module, which cannot see another
+        // module's resources by its own class.
+        try (InputStream in = Bootstrap.class.getResourceAsStream("/assets/minecraft/" + asset)) {
+            assertNotNull(in, "vanilla " + asset + " is not on the test classpath");
+            return in.readAllBytes();
+        }
+    }
+
+    /** One sheet of glyphs. The first sheet that has a character is the one the game draws it from. */
+    private static void measure(JsonObject provider) throws IOException {
+        BufferedImage sheet = ImageIO.read(new ByteArrayInputStream(
+                vanilla("textures/" + provider.get("file").getAsString().replace("minecraft:", ""))));
+        JsonArray rows = provider.getAsJsonArray("chars");
+        int cellW = sheet.getWidth() / (int) rows.get(0).getAsString().codePoints().count();
+        int cellH = sheet.getHeight() / rows.size();
+        float scale = (provider.has("height") ? provider.get("height").getAsInt() : 8) / (float) cellH;
+        for (int row = 0; row < rows.size(); row++) {
+            int[] chars = rows.get(row).getAsString().codePoints().toArray();
+            for (int i = 0; i < chars.length; i++) {
+                if (chars[i] != 0) {
+                    int inked = inked(sheet, i * cellW, row * cellH, cellW, cellH);
+                    ADVANCE.putIfAbsent(chars[i], (int) (0.5 + inked * scale) + 1);
+                }
+            }
+        }
+    }
+
+    /** The rightmost column with ink in it, counted from 1. */
+    private static int inked(BufferedImage sheet, int x, int y, int width, int height) {
+        for (int col = width - 1; col >= 0; col--) {
+            for (int row = 0; row < height; row++) {
+                if ((sheet.getRGB(x + col, y + row) >>> 24) != 0) {
+                    return col + 1;
+                }
+            }
+        }
+        return 0;
+    }
+
+    /** Every language the mod ships, for a {@code @MethodSource}. */
+    static Stream<String> languages() {
+        return Stream.of("en_us", "pt_br", "zh_cn");
+    }
+
+    static void load(String language) throws IOException {
+        lang = JsonParser.parseString(Files.readString(projectRoot().resolve(language.equals("en_us")
+                ? "src/generated/resources/assets/forgeweave/lang/en_us.json"
+                : "src/main/resources/assets/forgeweave/lang/" + language + ".json"), StandardCharsets.UTF_8))
                 .getAsJsonObject();
     }
 
@@ -96,21 +143,24 @@ class BookTextFitTest {
 
     static int width(String text) {
         int width = 0;
-        for (char c : text.toCharArray()) {
-            assertTrue(c < ADVANCE.length, "no ascii glyph for '" + c + "' in " + text);
-            width += ADVANCE[c];
+        for (int c : text.codePoints().toArray()) {
+            Integer advance = c >= FIRST_WIDE ? Integer.valueOf(WIDE_ADVANCE) : ADVANCE.get(c);
+            assertNotNull(advance, "no vanilla glyph for '" + Character.toString(c) + "' in " + text);
+            width += advance;
         }
         return width;
     }
 
     @Test
     void theGlyphTableMatchesVanillasKnownAdvances() {
-        assertTrue(ADVANCE['a'] == 6 && ADVANCE['i'] == 2 && ADVANCE['l'] == 3 && ADVANCE['t'] == 4,
-                "ascii.png was not measured the way vanilla's Font does");
+        assertEquals(List.of(6, 2, 3, 4, 6), "ailtç".chars().mapToObj(ADVANCE::get).toList(),
+                "the sheets were not measured the way vanilla's Font does");
     }
 
-    @Test
-    void theCoverSubtitleStaysOnTheCoverAndLeftOfTheNextArrow() {
+    @ParameterizedTest
+    @MethodSource("languages")
+    void theCoverSubtitleStaysOnTheCoverAndLeftOfTheNextArrow(String language) throws IOException {
+        load(language);
         String subtitle = lang.get("book.forgeweave.subtitle").getAsString();
         int textWidth = width(subtitle);
         float scale = BookLayout.fitScale(textWidth, BookLayout.COVER_SUBTITLE_W, BookLayout.COVER_SUBTITLE_SCALE);
@@ -129,8 +179,10 @@ class BookTextFitTest {
     }
 
     /** A trait line is one unwrapped line, so its name has to fit, in every block of every material's page. */
-    @Test
-    void everyMaterialPagesTraitLinesFitTheLeaf() throws IOException {
+    @ParameterizedTest
+    @MethodSource("languages")
+    void everyMaterialPagesTraitLinesFitTheLeaf(String language) throws IOException {
+        load(language);
         RegistryOps<JsonElement> ops = RegistryOps.create(JsonOps.INSTANCE,
                 RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
         int armorBlocks = 0;
@@ -175,14 +227,14 @@ class BookTextFitTest {
         }
     }
 
-    /** A component in the mod's own English, which the test's language table does not hold. */
+    /** A component in the loaded language's own words, which the test's language table does not hold. */
     private static String text(Component line) {
-        String own = line.getContents() instanceof TranslatableContents text ? english(text.getKey()) : line.getString();
+        String own = line.getContents() instanceof TranslatableContents text ? words(text.getKey()) : line.getString();
         return own + line.getSiblings().stream().map(BookTextFitTest::text).collect(Collectors.joining());
     }
 
     /** A trait defined in the datapack has no name of its own until the server loads it, so its file gives the family. */
-    private static String english(String key) {
+    private static String words(String key) {
         if (lang.has(key)) {
             return lang.get(key).getAsString();
         }
@@ -199,13 +251,15 @@ class BookTextFitTest {
         }
     }
 
-    @Test
-    void everyIndexLabelFitsItsColumn() {
+    @ParameterizedTest
+    @MethodSource("languages")
+    void everyIndexLabelFitsItsColumn(String language) throws IOException {
+        load(language);
         Map<String, Integer> labels = new TreeMap<>();
         lang.entrySet().stream()
                 .filter(entry -> entry.getKey().matches("book\\.forgeweave\\.section\\.[a-z_]+"))
                 .forEach(entry -> labels.put(entry.getValue().getAsString(), width(entry.getValue().getAsString())));
-        assertFalse(labels.isEmpty(), "non-vacuity: no book.forgeweave.section.* labels in en_us.json");
+        assertFalse(labels.isEmpty(), "non-vacuity: no book.forgeweave.section.* labels in " + language);
 
         for (Map.Entry<String, Integer> label : labels.entrySet()) {
             float drawn = label.getValue() * BookLayout.fitScale(label.getValue(), BookLayout.INDEX_COLUMN_W, 1.0F);

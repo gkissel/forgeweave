@@ -59,7 +59,7 @@ final class PlannerWidgets {
     private static final int PANEL_SHEET_H = 166;
     private static final int SLOT_UV = 7;
     private static final int BUTTON_SPRITE = 18;
-    private static final int BUTTON_BORDER = 3;
+    static final int BUTTON_BORDER = 3;
     private static final int ICON_W = 18;
 
     private PlannerWidgets() {}

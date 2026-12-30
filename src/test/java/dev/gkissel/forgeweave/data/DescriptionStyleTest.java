@@ -292,7 +292,7 @@ class DescriptionStyleTest {
      * throw, or {@code null} when the string parses. Mirrored rather than called because the real
      * one needs a {@code Language} to resolve against.
      */
-    private static String decomposeFailure(String template) {
+    static String decomposeFailure(String template) {
         var matcher = VANILLA_FORMAT.matcher(template);
         int from = 0;
         while (matcher.find(from)) {

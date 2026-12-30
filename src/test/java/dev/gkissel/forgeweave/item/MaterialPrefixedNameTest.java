@@ -2,17 +2,27 @@ package dev.gkissel.forgeweave.item;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import net.minecraft.SharedConstants;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.Bootstrap;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 
 import dev.gkissel.forgeweave.material.MaterialDisplay;
@@ -139,5 +149,50 @@ class MaterialPrefixedNameTest {
         stack.set(DataComponents.CUSTOM_NAME, Component.literal("Rocky"));
 
         assertEquals("Rocky", stack.getHoverName().getString());
+    }
+
+    /** Portuguese names the item first, for a material with a prefix entry of its own and for one without. */
+    @Test
+    void portugueseNamesTheItemBeforeItsMaterial() throws IOException {
+        JsonObject portuguese = JsonParser.parseString(Files.readString(projectRoot()
+                .resolve("src/main/resources/assets/forgeweave/lang/pt_br.json"), StandardCharsets.UTF_8)).getAsJsonObject();
+        Language previous = Language.getInstance();
+        Language.inject(new Language() {
+            @Override
+            public String getOrDefault(String key, String fallback) {
+                return portuguese.has(key) ? portuguese.get(key).getAsString() : fallback;
+            }
+
+            @Override
+            public boolean has(String key) {
+                return portuguese.has(key);
+            }
+
+            @Override
+            public boolean isDefaultRightToLeft() {
+                return false;
+            }
+
+            @Override
+            public FormattedCharSequence getVisualOrder(FormattedText text) {
+                return FormattedCharSequence.EMPTY;
+            }
+        });
+        try {
+            Component pickaxe = Component.translatable("item.forgeweave.pickaxe");
+            assertEquals("Picareta de Ferro", MaterialDisplay.prefixed(List.of(IRON), pickaxe).getString());
+            assertEquals("Picareta de Madeira", MaterialDisplay.prefixed(List.of(WOOD), pickaxe).getString());
+            assertEquals("Picareta de Pedra-Ferro", MaterialDisplay.prefixed(List.of(STONE, IRON), pickaxe).getString());
+        } finally {
+            Language.inject(previous);
+        }
+    }
+
+    private static Path projectRoot() {
+        Path dir = Path.of("").toAbsolutePath();
+        while (!Files.exists(dir.resolve("settings.gradle"))) {
+            dir = dir.getParent();
+        }
+        return dir;
     }
 }
