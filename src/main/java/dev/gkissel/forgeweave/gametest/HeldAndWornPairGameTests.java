@@ -222,7 +222,8 @@ public class HeldAndWornPairGameTests {
         player.setGameMode(GameType.SURVIVAL);
         player.getInventory().selected = 0;
         player.moveTo(helper.absoluteVec(new Vec3(2.5, 2.0, 2.5)), 0.0F, 0.0F);
-        for (ToolItem thrown : List.of(ForgeweaveItems.TOOL_TRIDENT.get(), ForgeweaveItems.TOOL_KUNAI.get())) {
+        for (ToolItem thrown : List.of(ForgeweaveItems.TOOL_TRIDENT.get(), ForgeweaveItems.TOOL_KUNAI.get(),
+                ForgeweaveItems.TOOL_FRANCISCA.get())) {
             HeldThrow aim = (HeldThrow) ForgeweaveInnates.of(new ItemStack(thrown)).use();
             for (int empty : new int[] {0, 8}) {
                 player.getInventory().clearContent();

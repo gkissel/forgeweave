@@ -699,6 +699,15 @@ public final class ToolConstants {
             .withRepairModifiers(0.6f, 0f);
 
     /**
+     * New shape (Forgeweave design, issue #1499): a broad axe head on a plain tool handle, at the Tool Forge.
+     * Every other tool with that head has a tough rod. Twice the head's attack plus 6 is a heavier blow than any
+     * other throw's, once every 2.2 seconds. The 30 cutoff lets it through whole.
+     */
+    public static final Entry FRANCISCA = new Entry("francisca", Category.RANGED,
+            List.of(new PartSlot(Role.HANDLE, TOOL_HANDLE), new PartSlot(Role.ARROW_HEAD, "broad_axe_head")),
+            1.0f, 1.0f, 2.0f, 6.0f, 1.0f, 1.0f, false, false, 30.0f);
+
+    /**
      * Upstream {@code ProjectileCore}'s durability-per-ammo ratio, 10 for every shipped projectile
      * (neither the arrow nor the shuriken overrides it). Read by {@link #compute}'s SHAFT arm
      * ({@code ProjectileNBT#shafts} multiplies {@code bonusAmmo} by it) and by

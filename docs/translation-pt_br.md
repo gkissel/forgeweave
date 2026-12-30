@@ -95,7 +95,7 @@ carregada").
 | Shard, clump, dirty dust (Mekanism forms) | Estilhaço, aglomerado, pó sujo |
 | Small dust, tiny dust | Montinho de pó, pitada de pó |
 | Sharpening Kit | Kit de Afiação |
-| Hatchet, Lumber Axe, Battleaxe | Machadinha, Machado de Lenhador, Machado de Batalha |
+| Hatchet, Lumber Axe, Battleaxe, Throwing Axe | Machadinha, Machado de Lenhador, Machado de Batalha, Machado de Arremesso |
 | Mattock, Excavator, Vein Hammer | Enxadão, Escavadora, Martelo de Veio |
 | Broadsword, Longsword, Cleaver, Rapier | Espada Larga, Espada Longa, Cutelo, Florete |
 | Battlesign, Warmace, Halberd, Spear, Trident | Placa de Guerra, Maça de Guerra, Alabarda, Lança, Tridente |

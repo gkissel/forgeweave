@@ -61,7 +61,7 @@ public final class ContentFamilies {
     private static final String GLASS_PANE_SUFFIX = "clear_glass_pane";
 
     /** The tools {@code throwingWeapons} gates on top of their family (issue #1499). */
-    private static final Set<String> THROWING_WEAPONS = Set.of(ToolConstants.KUNAI.id());
+    private static final Set<String> THROWING_WEAPONS = Set.of(ToolConstants.KUNAI.id(), ToolConstants.FRANCISCA.id());
 
     /** Whether {@code category}'s family is currently on. */
     public static boolean enabled(ToolConstants.Category category) {

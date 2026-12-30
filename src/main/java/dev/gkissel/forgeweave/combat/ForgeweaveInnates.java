@@ -49,6 +49,7 @@ import dev.gkissel.forgeweave.api.combat.CombatHit;
 import dev.gkissel.forgeweave.api.combat.CombatProviders;
 import dev.gkissel.forgeweave.api.combat.CombatSeam;
 import dev.gkissel.forgeweave.entity.ForgeweaveEntities;
+import dev.gkissel.forgeweave.entity.FranciscaEntity;
 import dev.gkissel.forgeweave.entity.KunaiEntity;
 import dev.gkissel.forgeweave.entity.ThrownAmmoEntity;
 import dev.gkissel.forgeweave.entity.ThrownToolEntity;
@@ -393,6 +394,22 @@ public final class ForgeweaveInnates {
     public static final HeldThrow KUNAI_THROW = new HeldThrow((level, player, hand, speed) ->
             ThrownAmmoEntity.launch(KunaiEntity::new, level, player, hand, speed), 15, 2.0F);
     public static final Innate KUNAI = new Innate("from_behind", KUNAI_SEAM, KUNAI_THROW);
+
+    /** The throwing axe (issue #1499): the lumber axe's first blow, at half as much again. */
+    public static final CombatSeam FRANCISCA_SEAM =
+            new ConditionalSeam(HitCondition.FULL_HEALTH, 1.0F, new BonusDamageFraction(0.5F));
+    /** Ticks after a throw before the next one can be aimed: 0.7 seconds. */
+    private static final int FRANCISCA_RECOVERY = 14;
+    /** 1.5 seconds, and 32 blocks per second. */
+    public static final HeldThrow FRANCISCA_THROW = new HeldThrow((level, player, hand, speed) -> {
+        Item axe = player.getItemInHand(hand).getItem();
+        ThrownAmmoEntity thrown = ThrownAmmoEntity.launch(FranciscaEntity::new, level, player, hand, speed);
+        if (thrown != null) {
+            player.getCooldowns().addCooldown(axe, FRANCISCA_RECOVERY);
+        }
+        return thrown;
+    }, 30, 1.6F);
+    public static final Innate FRANCISCA = new Innate("opening_blow", FRANCISCA_SEAM, FRANCISCA_THROW);
 
     /**
      * Glaive -- wide sweep (issue #1261). A name for the tooltip and nothing else: the sweep is

@@ -295,6 +295,8 @@ public final class ToolAssemblyRecipes {
             new Entry(ToolConstants.SHURIKEN, ForgeweaveItems.TOOL_SHURIKEN),
             // #1499: blade, binding.
             new Entry(ToolConstants.KUNAI, ForgeweaveItems.TOOL_KUNAI),
+            // #1499: handle, head. A Tool Forge build, so it is in LARGE_TOOLS.
+            new Entry(ToolConstants.FRANCISCA, ForgeweaveItems.TOOL_FRANCISCA),
             // #653: the material arrow -- shaft, head, fletching, upstream Arrow's own
             // PartMaterialType order. A Tool Station tool (TinkerRegistry.registerToolCrafting(arrow)),
             // so not in LARGE_TOOLS.

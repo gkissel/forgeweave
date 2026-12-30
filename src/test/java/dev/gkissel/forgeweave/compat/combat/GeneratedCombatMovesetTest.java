@@ -33,7 +33,7 @@ import dev.gkissel.forgeweave.tool.ToolConstants;
  * Tool Station itself assembles from, so a new tool or weapon issue inherits this check with no
  * second roster to keep in sync -- and confirms every Forgeweave weapon or tool has a
  * {@code scripts/generate_combat_movesets.py}-written Better Combat and Epic Fight file, every
- * armor piece has an Epic Fight armor file, the three ammo items ({@code shuriken}, {@code kunai}, {@code arrow}) are
+ * armor piece has an Epic Fight armor file, the four ammo items ({@code shuriken}, {@code kunai}, {@code francisca}, {@code arrow}) are
  * deliberately excluded rather than merely forgotten, and no file exists for an id the registry
  * doesn't know. Neither mod is on this project's test classpath (both are data-only, no
  * {@code compat/<mod>/} Java seam -- see the generator script's own javadoc for why), so this is the
@@ -61,7 +61,7 @@ class GeneratedCombatMovesetTest {
             "pickaxe", "shovel", "hoe", "bokken", "spear", "tachi", "fist", "bow", "crossbow");
 
     /** Deliberately excluded: none is ever swung in melee (see the generator script's own javadoc). */
-    private static final Set<String> EXPECTED_AMMO_IDS = Set.of("shuriken", "kunai", "arrow");
+    private static final Set<String> EXPECTED_AMMO_IDS = Set.of("shuriken", "kunai", "francisca", "arrow");
 
     /** No swing to animate, and Better Combat ships no file for vanilla's shield either (issue #1261). */
     private static final Set<String> NO_BETTER_COMBAT_FILE = Set.of("shield");
