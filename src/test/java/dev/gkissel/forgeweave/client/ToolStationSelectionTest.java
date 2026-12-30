@@ -2,6 +2,7 @@ package dev.gkissel.forgeweave.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashSet;
@@ -105,7 +106,7 @@ class ToolStationSelectionTest {
         return new int[] {(windowHeight - PANEL_HEIGHT) / 2, StationScreen.centreWithTabStrip(windowHeight, PANEL_HEIGHT)};
     }
 
-    /** The armor buttons come last, so the stand has a place on the last page in every window, and covers nothing there. */
+    /** Wherever the stand has a place, no button, arrow or panel is under it. */
     @Test
     void theStandCoversNothing() {
         for (int count = 1; count <= ToolStationTabs.TABS.size() + ADDON_TOOLS; count++) {
@@ -113,28 +114,34 @@ class ToolStationSelectionTest {
                 int left = (window[0] - PANEL_WIDTH) / 2;
                 for (int top : tops(window[1])) {
                     ToolStationSelection grid = ToolStationSelection.fit(count, left, window[1] - top, slot -> false);
-                    for (int page = 0; page < grid.pageCount(); page++) {
-                        ToolStationSelection.Stand stand = grid.stand(page, left, window[1] - top);
-                        String where = "page " + page + " of " + count + " tools in a " + window[0] + "x" + window[1]
-                                + " window: " + grid + ", " + stand;
-                        if (stand == null) {
-                            assertTrue(page < grid.pageCount() - 1, where);
-                            continue;
-                        }
-                        Rect2i box = stand.box();
-                        assertTrue(left + box.getX() >= 0 && box.getX() + box.getWidth() <= 0, where);
-                        assertTrue(top + box.getY() + box.getHeight() <= window[1], where);
-                        for (int i = grid.firstIndex(page); i < grid.endIndex(page); i++) {
-                            assertClear(box, grid.x(i), grid.y(i), where);
-                        }
-                        if (page > 0) {
-                            assertClear(box, grid.x(0), grid.arrowsY(), where);
-                        }
-                        if (page < grid.pageCount() - 1) {
-                            assertClear(box, grid.nextArrowX(), grid.arrowsY(), where);
-                        }
+                    ToolStationSelection.Stand stand = grid.stand(left, window[1] - top);
+                    if (stand == null) {
+                        continue;
+                    }
+                    String where = count + " tools in a " + window[0] + "x" + window[1] + " window: " + grid + ", " + stand;
+                    Rect2i box = stand.box();
+                    assertTrue(left + box.getX() >= 0 && box.getX() + box.getWidth() <= 0, where);
+                    assertTrue(top + box.getY() + box.getHeight() <= window[1], where);
+                    for (int i = 0; i < count; i++) {
+                        assertClear(box, grid.x(i), grid.y(i), where);
+                    }
+                    if (grid.paged()) {
+                        assertTrue(box.getY() >= grid.arrowsY() + ToolStationSelection.BUTTON_SIZE, where + ": on the arrow row");
                     }
                 }
+            }
+        }
+    }
+
+    /** The windows players use have room for it, with both armor buttons and a few tools more than now. */
+    @Test
+    void theStandHasAPlaceInTheUsualWindows() {
+        for (int count = 1; count <= 40; count++) {
+            for (int[] window : new int[][] {{384, 240}, {427, 240}, {456, 256}, {480, 270}, {534, 300}, {640, 360}}) {
+                int left = (window[0] - PANEL_WIDTH) / 2;
+                int down = window[1] - (window[1] - PANEL_HEIGHT) / 2;
+                assertNotNull(ToolStationSelection.fit(count, left, down, slot -> false).stand(left, down),
+                        count + " tools in a " + window[0] + "x" + window[1] + " window");
             }
         }
     }
@@ -149,14 +156,14 @@ class ToolStationSelectionTest {
     @Test
     void theStandFillsTheEmptyEndOfTheLastRow() {
         ToolStationSelection forge = ToolStationSelection.fit(33, 152, 208, slot -> false);
-        ToolStationSelection.Stand stand = forge.stand(0, 152, 208);
+        ToolStationSelection.Stand stand = forge.stand(152, 208);
         assertEquals(StandPreview.SCALE, stand.scale());
         assertEquals(ToolStationSelection.STAND_Y, stand.y());
         assertTrue(stand.box().getX() > forge.x(32) + ToolStationSelection.BUTTON_SIZE, stand.toString());
         // The Tool Station's four rows leave upstream's own spot free.
         ToolStationSelection station = ToolStationSelection.fit(20, 152, 208, slot -> false);
         assertEquals(new ToolStationSelection.Stand(ToolStationSelection.STAND_X, ToolStationSelection.STAND_Y,
-                StandPreview.SCALE, 65), station.stand(0, 152, 208));
+                StandPreview.SCALE, 65), station.stand(152, 208));
     }
 
     /**
