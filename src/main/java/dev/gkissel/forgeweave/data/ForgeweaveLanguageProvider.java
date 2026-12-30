@@ -1193,6 +1193,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("gui.forgeweave.planner.error.no_materials", "No material in this world can make one of its parts.");
 
         // The stations' information panels (issue #47).
+        // The screens' titles. They share their row with the name field, so a language may shorten them.
+        add("gui.forgeweave.tool_station.title", "Tool Station");
+        add("gui.forgeweave.tool_forge.title", "Tool Forge");
         add("gui.forgeweave.tool_station.name", "Tool name");
         add("gui.forgeweave.tool_station.repair", "Repair");
         add("gui.forgeweave.tool_station.repair.description",
